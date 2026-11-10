@@ -24,11 +24,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-ap
 header{padding:20px 16px 8px;max-width:1280px;margin:0 auto}
 h1{font-size:20px;margin:0 0 4px}
 header p{margin:0;color:var(--muted);max-width:70ch}
-.wrap{max-width:1280px;margin:0 auto;padding:8px 16px 24px;display:grid;grid-template-columns:1fr 300px;gap:16px}
-@media (max-width:860px){.wrap{grid-template-columns:1fr}}
-.stage{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:auto;align-self:start}
+.wrap{max-width:1400px;margin:0 auto;padding:8px 16px 24px;display:grid;gap:16px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:auto}
 svg{display:block;width:100%;height:auto}
-aside{display:flex;flex-direction:column;gap:12px}
+/* the map gets the full width; panels sit in a row under it */
+aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
 .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
 .flows button{display:block;width:100%;text-align:left;margin:0 0 6px;padding:7px 10px;border:1px solid var(--line);
@@ -58,6 +58,7 @@ aside{display:flex;flex-direction:column;gap:12px}
 @keyframes march{to{stroke-dashoffset:-12}}
 .elabel rect{fill:var(--panel)}
 .elabel text{fill:var(--muted);font-size:11px}
+svg.many .elabel{opacity:0;transition:opacity .2s} svg.many .elabel.hot{opacity:1}
 .dim{opacity:.13}
 .hot{stroke-width:2.6}
 .tok{fill:var(--ink);opacity:0}
@@ -159,7 +160,18 @@ function visibleEdges(){
   return [...out.values()];
 }
 
-function elkGraph(edges){
+// Above this many visible edges, labels stop reserving layout space and show only on hot edges.
+const LABEL_LIMIT=12;
+// Label for a busy map: centred on the longest segment, since ELK did not place it.
+function midLabel(pts,text){
+  let best=0,m=null;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);
+    if(len>best){best=len;m={x:(a.x+b.x)/2,y:(a.y+b.y)/2}}}
+  const w=Math.ceil(measure(text,'11px system-ui'))+8;
+  return {x:m.x-w/2,y:m.y-7.5,width:w,height:15,text};
+}
+
+function elkGraph(edges,many){
   const kids=[];
   for(const g of MODEL.groups){
     const members=MODEL.nodes.filter(n=>n.group===g.id);
@@ -177,15 +189,19 @@ function elkGraph(edges){
       },
     children:kids,
     edges:edges.map(e=>({id:e.id, sources:[e.s], targets:[e.t],
-      labels:[{text:e.label, width:Math.ceil(measure(e.label,'11px system-ui'))+8, height:15}]}))};
+      labels:many?[]:[{text:e.label, width:Math.ceil(measure(e.label,'11px system-ui'))+8, height:15}]}))};
 }
 
 const elk=new ELK();
 async function render(){
   const edges=visibleEdges();
-  const L=await elk.layout(elkGraph(edges));
+  const many=edges.length>LABEL_LIMIT; svg.classList.toggle('many',many);
+  const L=await elk.layout(elkGraph(edges,many));
   const pad=16; svg.innerHTML='';
   svg.setAttribute('viewBox',`${-pad} ${-pad} ${L.width+2*pad} ${L.height+2*pad}`);
+  // Fill the stage, but never shrink below 80%: a wide map scrolls sideways instead of going unreadable.
+  // shortcut: sized once per render, not on window resize; reload or toggle a group to refit.
+  svg.style.width=Math.max(svg.parentElement.clientWidth-2,(L.width+2*pad)*0.8)+'px';
   const defs=el('defs',{},svg);
   for(const k of ['sync','async','data','mixed']){
     const m=el('marker',{id:'m-'+k,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);
@@ -218,7 +234,7 @@ async function render(){
     const p=el('path',{d,class:'edge '+v.kind,'marker-end':`url(#m-${v.kind})`,'data-ids':v.ids.join(' '),'data-s':v.s,'data-t':v.t},le);
     p.dataset.tip=v.ids.map(id=>{const m=MODEL.edges.find(x=>x.id===id);return `${byId[m.from].label} ${m.label} ${byId[m.to].label}`}).join(' · ');
     for(const id of v.ids) paths[id]=p;
-    const lb=e.labels?.[0]; if(lb){
+    const lb=e.labels?.[0]||(many&&midLabel(pts,v.label)); if(lb){
       const g=el('g',{class:'elabel','data-ids':v.ids.join(' ')},ll);
       const lx=lb.x+o.x, ly=lb.y+o.y;
       el('rect',{x:lx,y:ly,width:lb.width,height:lb.height,rx:3},g);
@@ -253,7 +269,6 @@ function applyState(){
     const keep=new Set([focus]);
     edges.forEach(p=>{const on=p.dataset.s===focus||p.dataset.t===focus;
       if(on){keep.add(p.dataset.s);keep.add(p.dataset.t);p.classList.add('hot')}else p.classList.add('dim')});
-    labels.forEach(l=>{const p=svg.querySelector(`.edge[data-ids="${l.dataset.ids}"]`);if(p.classList.contains('dim'))l.classList.add('dim')});
     nodes.forEach(n=>{if(!keep.has(n.dataset.id))n.classList.add('dim')});
     svg.querySelector(`.node[data-id="${focus}"]`)?.classList.add('sel');
     showDetail(focus);
@@ -262,11 +277,13 @@ function applyState(){
     const hops=[]; for(const id of f.edges){const p=render.paths[id]; if(p && hops.at(-1)!==p) hops.push(p)}
     const on=new Set(hops), keep=new Set(hops.flatMap(p=>[p.dataset.s,p.dataset.t]));
     edges.forEach(p=>on.has(p)?p.classList.add('hot'):p.classList.add('dim'));
-    labels.forEach(l=>{if(!hops.some(p=>p.dataset.ids===l.dataset.ids))l.classList.add('dim')});
     nodes.forEach(n=>{if(!keep.has(n.dataset.id))n.classList.add('dim')});
     runTokens(hops);
     showFlow(f);
   }else document.getElementById('detail').innerHTML='<h2>Selected</h2><p class="hint">Click a box.</p>';
+  // a label follows its edge: dimmed with it, shown with it on busy maps
+  labels.forEach(l=>{const p=svg.querySelector(`.edge[data-ids="${l.dataset.ids}"]`);
+    for(const c of ['dim','hot']) if(p.classList.contains(c)) l.classList.add(c)});
 }
 
 // One token per hop, each starts when the previous lands; whole flow loops.

@@ -47,7 +47,8 @@ collapsed: [group ids closed on first load]
 
 ## Size budget
 
-- **At most 9 parts visible on first load.** Above that, put groups in `collapsed` until the open parts are ≤ 9. The reader opens what they need.
+- **At most ~12 boxes on first load**, counting each collapsed group as one box. Keep open the group the reader came for (usually the system's own deployment unit) and collapse the surrounding ones (cloud accounts, SaaS, "other services"). The reader opens what they need. A first real test (18 parts, 24 edges) read well at 6 open parts + 2 actors + 4 collapsed groups; fully open it was a wall of parallel edges.
+- **Above 12 visible edges labels go quiet**: the template stops reserving layout space for them and shows a label only on a focused or flow edge. This is what keeps a big map narrow. Do not "fix" it by shortening labels; the verbs still matter, they show on demand and in the side panel.
 - **Group by what the reader reasons about**: a deployment unit (one VM, one cluster), a trust boundary (external services), a bounded context. Never by tech type alone unless that IS the boundary.
 - **Over ~40 parts**: make two maps (overview with every group collapsed, plus one map per group that matters) and link them from the intro. One map should not need scrolling in both directions.
 - Collapsed groups merge edges: same direction becomes one edge "N links", mixed kinds draw grey. Expected, not a bug.
@@ -55,7 +56,8 @@ collapsed: [group ids closed on first load]
 ## Procedure
 
 1. **Scope and ground** (above). List parts and edges with the file each came from, in your notes.
-2. **Write the model.** Edges first, then check every node has at least one edge. A part with no edge is either missing an edge or does not belong on the map.
+2. **Write the model.** Edges first, then check every node has at least one edge. A part with no edge is either missing an edge or does not belong on the map. End each `tip` with `src: <file[:line]>` so the reader can check the map against the code.
+   - Code that runs inside another process (hosted services inside the API, an in-process tool layer) is still its own box when it has its own edges, and its tip says "runs inside the API process".
 3. **Write flows**, one per question from scope step 2.
 4. **Verify** (below).
 5. Save as `<system>-map.html` in the cwd. Report the path, the parts and edges you assumed, and what you left out.
@@ -74,6 +76,8 @@ The template reads URL params so every state can be screenshotted: `?flow=<id>`,
 
 - ELK `layered`, direction RIGHT, orthogonal routing, `hierarchyHandling: INCLUDE_CHILDREN`. ELK returns child boxes relative to their group and edges relative to `edge.container`. The renderer adds the offsets. Do not rely on `elk.json.shapeCoords`; it had no effect with elkjs 0.9.3 in testing.
 - Box widths come from canvas `measureText`, not estimates.
+- The map takes the full page width with the panels in a row below it. The svg fills the stage but never scales below 80%; a wider map scrolls sideways rather than shrinking text out of reach. Direction DOWN was tried on the 18-part test and came out far taller than RIGHT came out wide.
+- Busy maps (`LABEL_LIMIT`, 12 edges): labels are drawn at the midpoint of the edge's longest segment and hidden until the edge is hot. On a very short edge the label can sit under a box; acceptable since it shows only on demand.
 - Marching dashes are CSS `stroke-dashoffset` animation; a negative offset moves dashes along the path direction, so edge direction is drawing direction. Speed by kind: sync fast, data medium, async slow.
 - Flow tokens: one circle per hop on `offset-path`, Web Animations keyframes stagger them so each starts when the last lands.
 - `prefers-reduced-motion` stops the dashes and hides tokens. The lit path still shows.
