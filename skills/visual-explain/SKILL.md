@@ -5,7 +5,7 @@ description: Build a single-file scrollytelling explainer (sticky graphic left, 
 
 # visual-explain
 
-Produce ONE self-contained HTML file: a sticky graphic that changes state as the reader scrolls through 5–8 short prose steps. Pattern from data journalism (The Pudding) and NYT 3D stories. Scrollama fires "step entered", the graphic renders that step. Nothing else.
+Produce ONE self-contained HTML file per topic (a short series when the topic does not fit one, see "Split into a series"): a sticky graphic that changes state as the reader scrolls through 5–8 short prose steps. Pattern from data journalism (The Pudding) and NYT 3D stories. Scrollama fires "step entered", the graphic renders that step. Nothing else.
 
 ## Scope first: three questions
 
@@ -37,6 +37,31 @@ Walk one concrete example through the mechanism: real hostnames, real values, th
 
 3D only when the camera adds information (interior, depth, angle of a part). A box-and-arrow diagram in 3D is a gimmick. Skip CSS 3D transforms on flat SVG for the same reason.
 
+## Split into a series
+
+One page answers one question in 5–8 steps. Split when the trace needs more than 8 steps, when one graphic would carry more than about 12 boxes or 60 visible words in a single state, or when the topic holds two questions with different graphics (the handshake, then the renewal). Do not split to pad a short topic.
+
+- Each page is a full explainer on its own: its own question, step 0, glossary, predict step and graphic. A page never relies on the reader keeping the previous graphic in mind; step 0 redraws what it needs from the page before.
+- Order the pages as the reader needs them: overview or happy path first, then the deeper parts, then failure branches.
+- 2–5 pages. More than 5 means the scope question was not answered; go back to it.
+- Files: `<topic>-explain/index.html` is page 1, then `02-<subtopic>.html`, `03-…`. Relative links only, so the folder works from disk and as an artifact (`files` map on publish).
+- **Every page carries the same navbar**, first thing in `<body>`, before `<header>`. Not sticky: the sticky graphic owns the viewport top. The last step of each page ends with a link to the next page.
+
+```html
+<nav class="series" aria-label="Topics in this series">
+  <a href="index.html">1 · How the chain is checked</a>
+  <a href="02-revocation.html" aria-current="page">2 · Revocation</a>
+  <a href="03-failures.html">3 · Where it fails</a>
+</nav>
+```
+```css
+.series{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;max-width:720px;margin:1rem auto 0;padding:.6rem 1rem;border-bottom:1px solid #ddd;font-size:14px}
+.series a{color:#555;text-decoration:none}
+.series a[aria-current]{color:#222;font-weight:700;border-bottom:2px solid #1a73e8}
+```
+
+`check.sh` renders only the svg, so the nav needs no special handling. Copy the nav verbatim into every page and only move `aria-current`.
+
 ## Procedure, both renderers
 
 1. **Scope and trace** (above).
@@ -46,7 +71,7 @@ Walk one concrete example through the mechanism: real hostnames, real values, th
 5. **Write the prose.** One `<div class="step" data-step="N">` per step, bold lead-in, 2–3 sentences. Depth in layers: the step text is plain language, a `<details>` under the step holds the deeper detail, the raw source (RFC section, file:line, command output) is one click away. The `<details>` glossary at the top stays.
 6. **Scrollama stays as in the template.** No GSAP, no timeline library. Only unpkg CDN deps. Offline needed → inline the scripts. When the page links an external stylesheet (a teach lesson does), the graphic-state CSS still stays inline as the page's first `<style>` block: `check.sh` reads that block.
 7. **Verify** (section below). Mandatory for 3D: a wrong import map gives a silent black canvas.
-8. Save as `<topic>-explain.html` in the cwd. Report path, the one-line question, and the assumptions.
+8. Save as `<topic>-explain.html` in the cwd, or a `<topic>-explain/` folder for a series. Report path, the one-line question (one per page for a series), and the assumptions.
 
 ## Prose
 
@@ -95,8 +120,8 @@ Port of the nicobailon/visual-explainer kit. The mechanics are in `template.html
 
 ## Verify
 
-1. `open <file>` and scroll end to end, both directions.
-2. 2D: `bash check.sh <file>` from this skill's folder, then Read every `step-N.png`. The report finds collisions and clipping, not errors of meaning.
+1. `open <file>` and scroll end to end, both directions. Series: click every navbar link on every page; each lands, and `aria-current` marks the right page.
+2. 2D: `bash check.sh <file>` from this skill's folder, once per page of a series with its own outdir, then Read every `step-N.png`. The report finds collisions and clipping, not errors of meaning.
 3. **Fresh eyes.** A subagent that did not write the page reads the HTML and the PNGs and answers: does step 0 show the full starting state, does every step visibly change something, is every claim traceable to the source or marked as an assumption, does the predict step land before its reveal, any slop (emoji as icons, decorative gradients, a palette with no colour taken from the subject). It ranks findings blocker / should-fix / optional. Fix the blockers, re-run `check.sh` on the edited steps. Only blockers fail the build.
 4. Hand over: path, the one-line question, assumptions, what the fresh-eyes pass did not check.
 
