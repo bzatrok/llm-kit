@@ -1,4 +1,4 @@
-import type { CockpitBlock, CockpitGauge, CockpitNote, CockpitWorker } from '../types'
+import type { CockpitBlock, CockpitGauge, CockpitNote, CockpitSkill, CockpitWorker } from '../types'
 
 export const COOLDOWN_MS = 5 * 60_000
 export const MAX_NOTES_PER_CWD = 20
@@ -6,9 +6,21 @@ export const MAX_NOTES_PER_CWD = 20
 export const PRESERVE =
   'Preserve verbatim: the goal, current step, done, next and constraints as last given to cockpit_update; the list of running workers with their rows and providers, because their reports arrive after compaction; every open decision the user has not answered; file paths touched this session.'
 
-/** Appended to whatever the person typed after /compact. */
-export function withPreserve(instructions: string | undefined): string {
-  return instructions ? `${instructions}\n\n${PRESERVE}` : PRESERVE
+/** Adds `skill` last; a skill loaded again moves to the end, so the list reads oldest first. */
+export function pushSkill(all: CockpitSkill[], skill: CockpitSkill): CockpitSkill[] {
+  return [...all.filter(s => s.name !== skill.name), skill]
+}
+
+const skillNames = (skills: CockpitSkill[]) => skills.map(s => s.name).join(', ')
+
+/** Appended to whatever the person typed after /compact; names the skills in force so the summary keeps them. */
+export function withPreserve(instructions: string | undefined, skills: CockpitSkill[] = []): string {
+  const keep =
+    skills.length > 0
+      ? `${PRESERVE} The skills loaded this session stay in force after compaction: ${skillNames(skills)}; say so in the summary.`
+      : PRESERVE
+
+  return instructions ? `${instructions}\n\n${keep}` : keep
 }
 
 /** Compact only at a closed unit of work, past the threshold, and not twice within the cooldown. */
@@ -42,6 +54,7 @@ export function buildNote(i: {
   block: CockpitBlock
   gauge: CockpitGauge
   workers: CockpitWorker[]
+  skills?: CockpitSkill[]
 }): CockpitNote {
   const { block, gauge } = i
   const text = [
@@ -49,6 +62,7 @@ export function buildNote(i: {
     `goal: ${block.goal}  now: ${block.now}  done: ${block.done}  next: ${block.next}  constraints: ${block.constraints}`,
     'workers:',
     ...i.workers.map(workerLine),
+    `skills: ${skillNames(i.skills ?? []) || '-'}`,
     `context: ${gauge.used} tokens (${Math.round(gauge.percent)}%)`,
   ].join('\n')
 
@@ -56,7 +70,7 @@ export function buildNote(i: {
 }
 
 /** The first message after a compaction. Without any update it still names the cwd, the command and the workers. */
-export function resumePrompt(cwd: string, block: CockpitBlock, workers: CockpitWorker[]): string {
+export function resumePrompt(cwd: string, block: CockpitBlock, workers: CockpitWorker[], skills: CockpitSkill[] = []): string {
   const parts = [`Resume on ${cwd}. Run /cockpit note for the full pre-compaction state and read the memory files.`]
   if (block.updatedAt > 0) {
     parts.push(`Goal: ${block.goal}. Now: ${block.now}. Next: ${block.next}. Constraints: ${block.constraints}.`)
@@ -65,6 +79,12 @@ export function resumePrompt(cwd: string, block: CockpitBlock, workers: CockpitW
     const list = workers.map(w => `${w.id} · ${w.provider ?? '-'}`).join(', ')
     parts.push(`Workers still running: ${list}; expect their reports and merge through the board.`)
   }
+  if (skills.length > 0) {
+    const paths = skills.filter(s => s.path).map(s => `${s.name}: ${s.path}`)
+    parts.push(`Skills still in force: ${skillNames(skills)}; follow them as before this compaction.`)
+    if (paths.length > 0) parts.push(`A skill marked truncated: read its full text again (${paths.join('; ')}).`)
+  }
+  parts.push('Rules a SessionStart hook injected still apply.')
   parts.push('Keep your context lean. Call cockpit_update first.')
 
   return parts.join(' ')

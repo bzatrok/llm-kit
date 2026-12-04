@@ -188,6 +188,25 @@ test('a compaction stores the note and ends with the resume prompt', async ($, o
   expect((await $.command.run({ command: 'cockpit', args: 'notes' } as never)).text).toContain('before compaction (1)')
 })
 
+test('skills expanded before a compaction are named in the summary ask, the note and the resume prompt', async ($, on) => {
+  engine(on)
+  const calls = compactEngine(on)
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await $.skill.prompt({ skill: 'teamwork', text: 'lead', frontmatter: {}, source: 'userSettings', path: '/s/teamwork/SKILL.md' } as never)
+  await $.skill.prompt({ skill: 'plain', text: 'x', frontmatter: {}, source: 'builtin' } as never)
+  // loaded again: once in the list, last
+  await $.skill.prompt({ skill: 'teamwork', text: 'lead', frontmatter: {}, source: 'userSettings', path: '/s/teamwork/SKILL.md' } as never)
+
+  const out = await $.session.compact({ trigger: 'manual', messages: [{ role: 'user', text: 'hi', toolUses: [] }] } as never)
+  expect(calls.instructions[0]).toContain('stay in force after compaction: plain, teamwork')
+  const last = out.messages?.[out.messages.length - 1]
+  expect(last?.text).toContain('Skills still in force: plain, teamwork')
+  expect(last?.text).toContain('teamwork: /s/teamwork/SKILL.md')
+  expect(last?.text).not.toContain('plain: ')
+  expect((await $.command.run({ command: 'cockpit', args: 'note' } as never)).text).toContain('skills: plain, teamwork')
+})
+
 test('resume prompt without any update still names cwd, command and workers', () => {
   const empty = { goal: '', now: '', done: '', next: '', constraints: '', updatedAt: 0, phaseDone: false }
   const text = resumePrompt('/r', empty, [{ id: 'w1', kind: 'board', provider: 'glm' }])
