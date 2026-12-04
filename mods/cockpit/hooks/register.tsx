@@ -1,8 +1,8 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { CockpitBlock, CockpitGauge, CockpitNote, CockpitWorker } from '../types'
-import { buildNote, notesFor, pushNote, resumePrompt, shouldCompact, withPreserve } from './compaction'
+import type { CockpitBlock, CockpitGauge, CockpitNote, CockpitSkill, CockpitWorker } from '../types'
+import { PRESERVE, buildNote, notesFor, pushNote, pushSkill, resumePrompt, shouldCompact, withPreserve } from './compaction'
 import { FILL_SYSTEM, fillPrompt, parseFill } from './fill'
 import { EMPTY_BLOCK, EMPTY_GAUGE, buildRows, formatTokens, mergeWorkers, parseBoard } from './layout'
 
@@ -24,6 +24,8 @@ const gauge = atom({ plugin: 'cockpit', key: 'gauge' } as const, EMPTY_GAUGE, SH
 const workers = atom({ plugin: 'cockpit', key: 'workers' } as const, [] as CockpitWorker[], SHAPE)
 const collapsed = atom({ plugin: 'cockpit', key: 'collapsed' } as const, false, SHAPE)
 const editsSinceUpdate = atom({ plugin: 'cockpit', key: 'editsSinceUpdate' } as const, 0, SHAPE)
+// skills expanded this session: the summary and the resume prompt name them, so the model keeps following them
+const skills = atom({ plugin: 'cockpit', key: 'skills' } as const, [] as CockpitSkill[], SHAPE)
 
 /** Expanding with an empty block fills it from the transcript, so a running session needs no first update. */
 async function setCollapsed($: EngineInterface, value: boolean): Promise<void> {
@@ -187,6 +189,14 @@ export const register: Register = (on, options) => {
     return { result: 'ok' }
   })
 
+  // every expansion: `/name`, the Skill tool, a preload (a subagent's too: the event does not say whose)
+  on('skill.prompt', async ($, e, next) => {
+    const result = await next(e)
+    await update($, skills, all => pushSkill(all, e.path ? { name: e.skill, path: e.path } : { name: e.skill }))
+
+    return result
+  })
+
   on('tool.call', async ($, e, next) => {
     const result = await next(e)
     if (EDIT_TOOLS.has(e.tool)) await update($, editsSinceUpdate, n => n + 1)
@@ -215,7 +225,7 @@ export const register: Register = (on, options) => {
     })
     if (compact) {
       try {
-        const done = await $.session.compact({ instructions: withPreserve(undefined) })
+        const done = await $.session.compact({ instructions: withPreserve(undefined, await read($, skills)) })
         // the boundary is spent: the next one needs a new phase_done
         if (!done.skip) {
           const lastCompactionAt = await $.clock.now()
@@ -235,7 +245,7 @@ export const register: Register = (on, options) => {
   on('session.compact', async ($, e, next) => {
     if (e.trigger === 'precompute') return next(e)
 
-    const [b, g, w] = [await read($, block), await read($, gauge), await read($, workers)]
+    const [b, g, w, s] = [await read($, block), await read($, gauge), await read($, workers), await read($, skills)]
     const all = ((await $.store.get(NOTES_KEY)) as CockpitNote[] | undefined) ?? []
     const note = buildNote({
       cwd,
@@ -245,15 +255,18 @@ export const register: Register = (on, options) => {
       block: b,
       gauge: g,
       workers: w,
+      skills: s,
     })
     await $.store.set(NOTES_KEY, pushNote(all, note))
 
-    const result = await next({ ...e, instructions: withPreserve(e.instructions) })
+    // the turn-end compaction already added the preserve list
+    const instructions = e.trigger === 'plugin' && e.instructions?.includes(PRESERVE) ? e.instructions : withPreserve(e.instructions, s)
+    const result = await next({ ...e, instructions })
     if (result.skip !== undefined) return result
 
     const lastCompactionAt = await $.clock.now()
     await update($, gauge, x => ({ ...x, lastCompactionAt }))
-    const resume = { role: 'user' as const, text: resumePrompt(cwd, b, w), toolUses: [] }
+    const resume = { role: 'user' as const, text: resumePrompt(cwd, b, w, s), toolUses: [] }
 
     return { ...result, messages: [...result.messages, resume] }
   })

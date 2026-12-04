@@ -29,6 +29,9 @@ export type CockpitWorker = {
   since?: string
 }
 
+/** A skill the engine expanded this session (`skill.prompt`); `path` is its SKILL.md when on disk. */
+export type CockpitSkill = { name: string; path?: string }
+
 /** One pre-compaction note, as stored in `$.store` under `cockpit.notes`. */
 export type CockpitNote = { cwd: string; header: string; text: string }
 
@@ -40,6 +43,7 @@ declare module 'claude-code' {
       workers: CockpitShaped<CockpitWorker[]>
       collapsed: CockpitShaped<boolean>
       editsSinceUpdate: CockpitShaped<number>
+      skills: CockpitShaped<CockpitSkill[]>
     }
   }
 }
