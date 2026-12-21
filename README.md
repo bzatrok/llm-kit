@@ -26,6 +26,7 @@ Skills, mods and plugins for [Claude Code](https://claude.com/claude-code), one 
 | `visual-render` | One animated isometric figure of a real system read from its own config or code, built on the Anatomy kit: an inventory with sources first, then a machine or crafted modules, tokens on the real paths, outcomes as places |
 | `visual-map` | One static HTML map per system: ELK auto-layout, animated dashed edges showing data direction, click-to-focus, collapsible groups for large systems and named flows traced end to end |
 | `visual-process` | One HTML process diagram per procedure, lifecycle or attack chain: steps and decisions laid out by ELK, inputs and outputs as chips beside each step, a state rail for the subject, named paths that play end to end with the view following |
+| `decision-page` | One HTML page per round of decisions: a card per decision with labelled pictures, tap options with the suggested pick marked, a note field, and one copied line of answers to paste back; also a catalog grid to comment on |
 | `marktplaats` | Sell-and-check-up workflow for Marktplaats via the Chrome extension; every outgoing message is approval-gated |
 | `stackoverflow` | Practice pre-LLM problem solving: a simulated search results page of Q&A threads that are each a little off from your case, rendered as one local HTML page from JSON, so you find the pattern yourself |
 
