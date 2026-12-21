@@ -1,0 +1,149 @@
+diff --git a/api/app.py b/api/app.py
+index e5a7893..f38418c 100644
+--- a/api/app.py
++++ b/api/app.py
+@@ -1,12 +1,15 @@
+ """Notes API: a small HTTP service."""
+ from api.server import Server
+ from api.notes import list_notes, create_note
++from api.ratelimit import rate_limit
+ 
+-VERSION = "1.4.2"
++VERSION = "1.5.0"
+ 
+ 
+ def build_app(config):
+     app = Server(host=config["host"], port=config["port"])
++    if config.get("rate_limit", {}).get("enabled"):
++        app.use(rate_limit(config["rate_limit"]))
+     app.route("GET", "/notes", list_notes)
+     app.route("POST", "/notes", create_note)
+     return app
+diff --git a/api/ratelimit.py b/api/ratelimit.py
+new file mode 100644
+index 0000000..43fba26
+--- /dev/null
++++ b/api/ratelimit.py
+@@ -0,0 +1,48 @@
++"""Per-client rate limit for the Notes API."""
++import time
++
++# One bucket per client key.
++DEFAULT_RATE = 5
++DEFAULT_BURST = 20
++RETRY_HEADER = "Retry-After"
++
++
++class TokenBucket:
++    """A bucket that fills at a fixed rate up to a maximum."""
++
++    def __init__(self, rate, burst, now=time.monotonic):
++        self.rate = rate
++        self.burst = burst
++        self.tokens = float(burst)
++        self.now = now
++        self.stamp = now()
++
++    def take(self):
++        # Add the tokens for the time that passed, then try to take one.
++        current = self.now()
++        self.tokens = min(self.burst, self.tokens + (current - self.stamp) * self.rate)
++        self.stamp = current
++        if self.tokens < 1:
++            return False
++        self.tokens -= 1
++        return True
++
++    def wait_seconds(self):
++        return max(0.0, (1 - self.tokens) / self.rate)
++
++
++def rate_limit(config, buckets=None):
++    """Returns a middleware that answers 429 when a client has no tokens left."""
++    buckets = {} if buckets is None else buckets
++    rate = config.get("rate", DEFAULT_RATE)
++    burst = config.get("burst", DEFAULT_BURST)
++
++    def middleware(request, next_handler):
++        key = request.headers.get("X-Api-Key") or request.remote_addr
++        bucket = buckets.setdefault(key, TokenBucket(rate, burst))
++        if bucket.take():
++            return next_handler(request)
++        wait = int(bucket.wait_seconds()) + 1
++        return 429, {RETRY_HEADER: str(wait)}, "Too many requests"
++
++    return middleware
+diff --git a/config/default.yaml b/config/default.yaml
+index 5164270..0851e96 100644
+--- a/config/default.yaml
++++ b/config/default.yaml
+@@ -2,6 +2,11 @@
+ server:
+   host: 0.0.0.0
+   port: 8080
++rate_limit:
++  # Off by default. Each environment turns it on.
++  enabled: false
++  rate: 5
++  burst: 20
+ storage:
+   path: /var/lib/notes
+   image: notes-db:2.7.1
+diff --git a/tests/fixtures/burst.json b/tests/fixtures/burst.json
+new file mode 100644
+index 0000000..921c867
+--- /dev/null
++++ b/tests/fixtures/burst.json
+@@ -0,0 +1 @@
++{"client": "k1", "requests": 3, "expect": [200, 200, 429]}
+diff --git a/tests/fixtures/steady.json b/tests/fixtures/steady.json
+new file mode 100644
+index 0000000..32fcbf6
+--- /dev/null
++++ b/tests/fixtures/steady.json
+@@ -0,0 +1 @@
++{"client": "k2", "requests": 2, "expect": [200, 200]}
+diff --git a/tests/test_ratelimit.py b/tests/test_ratelimit.py
+new file mode 100644
+index 0000000..3890d6d
+--- /dev/null
++++ b/tests/test_ratelimit.py
+@@ -0,0 +1,38 @@
++from api.ratelimit import TokenBucket, rate_limit
++
++
++class Clock:
++    def __init__(self):
++        self.t = 100.0
++
++    def __call__(self):
++        return self.t
++
++
++def test_burst_then_empty():
++    bucket = TokenBucket(rate=1, burst=2, now=Clock())
++    assert bucket.take()
++    assert bucket.take()
++    assert not bucket.take()
++
++
++def test_refill_after_wait():
++    clock = Clock()
++    bucket = TokenBucket(rate=1, burst=1, now=clock)
++    assert bucket.take()
++    assert not bucket.take()
++    clock.t += 1.5
++    assert bucket.take()
++
++
++def test_middleware_answers_429():
++    middleware = rate_limit({"rate": 1, "burst": 1}, buckets={})
++
++    class Request:
++        headers = {"X-Api-Key": "k1"}
++        remote_addr = "10.0.0.7"
++
++    assert middleware(Request(), lambda r: "ok") == "ok"
++    status, headers, _ = middleware(Request(), lambda r: "ok")
++    assert status == 429
++    assert headers["Retry-After"] == "1"

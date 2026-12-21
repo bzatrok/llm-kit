@@ -1,0 +1,9 @@
+<h4>One client with <code>rate</code> 1 and <code>burst</code> 2</h4>
+<table>
+<thead><tr><th>Time</th><th>Tokens before</th><th><code>take</code> returns</th><th>Client gets</th></tr></thead>
+<tbody>
+<tr><td>0.0 s</td><td>2</td><td><code>True</code></td><td><b class="good">the handler's answer</b></td></tr>
+<tr><td>0.1 s</td><td>1.1</td><td><code>True</code></td><td><b class="good">the handler's answer</b></td></tr>
+<tr><td>0.2 s</td><td>0.2</td><td><code>False</code></td><td><b class="bad">429</b>, <code>Retry-After: 1</code></td></tr>
+<tr><td>1.2 s</td><td>1.2</td><td><code>True</code></td><td><b class="good">the handler's answer</b></td></tr>
+</tbody></table>
