@@ -1,0 +1,17 @@
+{
+  "rows": {
+    "api/ratelimit.py": "L-01",
+    "api/app.py": "W-01",
+    "config/default.yaml": "W-02",
+    "config/secrets.yaml": "W-03",
+    "tests/test_ratelimit.py": "C-01",
+    "files:tests/fixtures/*.json": "C-02"
+  },
+  "blocks": {
+    "api/ratelimit.py": {
+      "^import time": 1,
+      "^class TokenBucket": 2,
+      "^def rate_limit": 3
+    }
+  }
+}
