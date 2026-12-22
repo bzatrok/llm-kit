@@ -151,13 +151,13 @@
   </figure>
 
   <article id="steps">
-    <div class="step" data-step="0"><p><b>Start.</b> The client has one asset: a list of root certificates it was shipped with. Everything below follows from that list.</p></div>
-    <div class="step" data-step="1"><p><b>ClientHello.</b> The client says which hostname it wants. The server uses that to pick a certificate. Nothing is trusted yet.</p></div>
-    <div class="step" data-step="2"><p><b>Certificate chain arrives.</b> Leaf plus intermediate. The root is not sent. If it were, the client would ignore it: a server cannot vouch for itself.</p></div>
-    <div class="step" data-step="3"><p><b>Leaf check.</b> Signature verified with the intermediate's public key. Validity dates checked. The requested hostname must be in the <dfn data-tip="Subject Alternative Name: the list of hostnames a certificate is valid for. The CN field alone no longer counts." tabindex="0">SAN</dfn> list.</p></div>
-    <div class="step" data-step="4"><p><b>Intermediate check.</b> Signature verified with the root's public key. The client has that key only if it can find the root. Where does it look?</p></div>
-    <div class="step" data-step="5"><p><b>Store lookup.</b> The intermediate names its issuer. The client searches its store for a root with that <dfn data-tip="Subject: the name field of a certificate. A chain links when one cert's issuer equals the next cert's subject." tabindex="0">subject</dfn>. A miss here is <span class="mono">unable to get local issuer certificate</span>, the error you see behind a corporate proxy from pip or Java.</p></div>
-    <div class="step" data-step="6"><p><b>Anchored.</b> Every link is verified and the top link is in the client's own store. Only now does key exchange proceed and the connection becomes encrypted <i>to the right party</i>.</p></div>
+    <div class="step" data-step="0"><p><b>The client starts with a trust store.</b> Its one asset is the list of root certificates it shipped with. Everything below follows from that list.</p></div>
+    <div class="step" data-step="1"><p><b>The client sends a ClientHello.</b> It names the hostname it wants, so the server can pick a certificate. Nothing is trusted yet.</p></div>
+    <div class="step" data-step="2"><p><b>The server sends its certificate chain.</b> The chain holds the leaf and the intermediate, but not the root. A server cannot vouch for itself, so the client ignores any root that the server sends.</p></div>
+    <div class="step" data-step="3"><p><b>The client checks the leaf.</b> It verifies the signature with the intermediate's public key and checks the validity dates. The requested hostname must be in the <dfn data-tip="Subject Alternative Name: the list of hostnames a certificate is valid for. The CN field alone no longer counts." tabindex="0">SAN</dfn> list.</p></div>
+    <div class="step" data-step="4"><p><b>The client checks the intermediate.</b> It verifies the signature with the root's public key, which it has only if it can find the root. Where does it look?</p></div>
+    <div class="step" data-step="5"><p><b>The client searches its store.</b> The intermediate names its issuer. The client searches its store for a root with that <dfn data-tip="Subject: the name field of a certificate. A chain links when one cert's issuer equals the next cert's subject." tabindex="0">subject</dfn>. A miss here is <span class="mono">unable to get local issuer certificate</span>, the error you see behind a corporate proxy from pip or Java.</p></div>
+    <div class="step" data-step="6"><p><b>The chain is anchored.</b> Every link is verified, and the top link is in the client's own store. Only now does key exchange start, so the connection is encrypted <i>to the right party</i>.</p></div>
   </article>
 </section>
 <div id="tip" role="tooltip"></div>
