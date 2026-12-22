@@ -160,6 +160,9 @@ Ask in **rounds**. A round holds every question you can ask now, without guessin
 answer you have not heard yet. Ask the whole round in one message. Wait for the user's answers.
 Then work out the next round.
 
+If a round holds three or more questions, or the choices need pictures, offer to ask it with
+`decision-page`. The page then replaces the message. The answers come back as one line.
+
 A question whose answer depends on another open question belongs to a later round.
 
 Format each question like this:
@@ -274,6 +277,8 @@ all. Always end with the executor footer.
 - Key files table: | Concern | Path:line |
 - **Claim gate:** ON or OFF (see author step 4). When ON, name the reviews
   directory and the 3-block cap.
+- **Split:** only when the tasks touch different files and do not wait for each other: "Use the
+  `teamwork` skill, one row per task: <task numbers>". Leave the line out for all other work.
 
 ## <N> — <task title>  *(BLOCKER / DECIDED / …)*
 ### Root cause (confirmed)   ← for bugs. Cite the evidence.
@@ -305,6 +310,8 @@ One line each, with the reason. This work does not come back.
 3. Move anything this work made sharp out of **Not yet specified**. Move anything it
    ruled out into **Out of scope**.
 4. Commit, push the branch, and open the PR.
+5. Give the user the PR address. Offer `diff-review` for a page of the change with room
+   for comments.
 ```
 
 ## handover_log.md format

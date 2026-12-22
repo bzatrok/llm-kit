@@ -39,7 +39,6 @@ Each skill makes one HTML page. If you do not know which skill to use, start wit
 |---|---|
 | `teach` | Teaches a topic over many sessions, with a mission, records, spaced review and graded practice. |
 | `learn` | Teaches by conversation. It uses the same records as `teach`. |
-| `stackoverflow` | Lets you practice without the answer. It simulates threads that are each a little different from your case. |
 
 ### Run a project
 

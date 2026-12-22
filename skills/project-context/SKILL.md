@@ -33,7 +33,7 @@ it unusable as another skill's step 0.
 
 ### The grill
 
-Same mechanism as `grilling`, because the sections are a tree, not a list.
+Ask in rounds, because the sections are a tree, not a list.
 
 The **frontier** is every section whose prerequisites are already settled. Destination gates
 Invariants and Out of scope. Intent gates Destination. Stakeholders gate most of the fog. A
@@ -46,6 +46,8 @@ Ask the whole frontier in one round, numbered, each with your recommended answer
 
 ➡️ <your recommendation>
 ```
+
+If a round holds three or more questions, offer to ask it with `decision-page` instead.
 
 Then wait. Each round's answers push the frontier outward. Done when the frontier is empty.
 
@@ -201,7 +203,9 @@ the context is already loaded:
 - `handover-workflow` author **step 0** — read `PROJECT_CONTEXT.md` before naming an effort's
   Destination. An effort that contradicts the project's Invariants or re-opens something in
   its Out of scope is a drift bug; surface it before writing the handover.
-- `project-architect` — create the file with the rest of the project scaffold.
+- `discuss` — when the user accepts the offer to record the decision that the talk reached, and the
+  effort has no handover log. Add it to **Decisions so far**.
+- Any skill that sets up a new project — create the file with the rest of the scaffold.
 
 Direct invocation always works, for a check or a first run.
 

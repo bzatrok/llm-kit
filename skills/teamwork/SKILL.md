@@ -58,7 +58,7 @@ conversation. Every rule here shrinks one of the two factors.
     do not ask the user to compact. Call `cockpit_update` with `phase_done: true` after each merge;
     the mod compacts by itself at that boundary once the context is past 200k, and writes its
     own note and resume prompt. Without the mod, name a compact point after each merge and the user
-    runs `/compact`. See `~/prod/ClaudeMods/cockpit/PROJECT_CONTEXT.md`.
+    runs `/compact`.
 11. **Parallelism:** at most 2 Claude agents at once on the critical path; more only on cheap
     lanes.
 
@@ -68,6 +68,10 @@ Split only when the parts are independent (different files, no shared state) **a
 is big enough to be worth a worker re-reading the project rules. One file, one question, a quick
 lookup: do it yourself. A part a worker can finish in one sitting with a one-paragraph brief is
 the right size.
+
+**When a handover doc exists**, make the rows from its tasks. Copy the approach, the locked decisions
+and the acceptance checks into each brief. Do not decide them again. When the work has no doc and
+still has open decisions, settle them first with `handover-workflow`: a worker cannot ask.
 
 ## Route each part
 
@@ -239,10 +243,10 @@ to it, in strict mode: a worker that misreads a brief wastes the whole row. Prov
 For a take-over of a half-done row: say the worktree path and branch already exist with WIP commits,
 "continue there, do not recreate it", and how to reclaim (`set <row> open` then claim).
 
-Extra lines for local Qwen (from `handover-local`, measured on qwen3.6-35b-a3b): it diagnoses and
+Extra lines for local Qwen (measured on qwen3.6-35b-a3b): it diagnoses and
 then asks "shall I proceed?", or proposes a plan instead of editing, or ends with no message. So:
 "Make the edits now. Do not ask for permission. Do not write a plan." Judge it by `git diff` and
-the files, never by its reply. For longer local work, write the brief with `handover-local`.
+the files, never by its reply. For longer local work, write the brief as a file and give the worker its path.
 
 ## Sizing
 
@@ -342,3 +346,6 @@ row in ten (and every row on a critical path) a Sonnet review pass.
 Per batch: which rows went to which executor, how many workers are alive, what merged, what
 failed and why, and whether credit looks strained. Never claim a row works because its
 worker said so — only after the merge gate passed.
+
+After the last merge of a batch, offer `diff-review` with the range from the commit before the batch
+to the head. The gate finds what breaks. The user judges if the change is what they wanted.

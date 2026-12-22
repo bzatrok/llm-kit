@@ -23,3 +23,5 @@ Hard limits while in this mode:
 - No plans, no phased roadmaps, no tables.
 
 Exit: when I say to build it, leave this mode and work normally. Before you leave, state the decision we reached in one line, so we both hold the same one.
+
+If the decision is about a project, offer once to record it, with the alternative it beat. It goes in `.handovers/handover_log.md` under **Decisions so far** when the effort has a log, otherwise in `PROJECT_CONTEXT.md` through `project-context`. Write nothing before I say yes.

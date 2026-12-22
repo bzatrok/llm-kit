@@ -47,7 +47,7 @@ Legwork first, in this order:
 
 Then **one** grilling round: numbered questions, each with a recommended answer,
 covering genuine decisions only — budget, hard constraints, what "good" means, risk
-tolerance, deadline.
+tolerance, deadline. With three or more questions, offer to ask them with `decision-page`.
 
 Then resolve the workspace and ask where it goes (`references/workspace.md` §Location).
 Write `BRIEF.md` from `templates/BRIEF.md`, `git init` if the root is not already inside
