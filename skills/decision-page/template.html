@@ -3,7 +3,7 @@
 <style>
 :root{--bg:#0b1020;--card:#121a30;--line:#26314f;--text:#e8ecf5;--dim:#98a3bd;--amber:#f0b84a;--ink:#1a1304}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;padding:0 0 120px}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;padding:0}
 .top{max-width:1500px;margin:0 auto;padding:28px 20px 8px}
 h1{font-size:28px;margin:0 0 6px;font-weight:650}
 .top p{margin:0;color:var(--dim);max-width:75ch}
@@ -14,10 +14,10 @@ h2{margin:0;font-size:22px;font-weight:650}
 header p{margin:2px 0 0;color:var(--dim);font-size:15px}
 .cap{margin:0;padding:12px 20px 8px;font-size:18px;font-weight:650}
 .facts{margin:0;padding:0 20px 14px;color:var(--dim);font-size:15px}
-.pic{background:#060913;border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,620px),1fr));gap:2px}
+.pic{background:#060913;border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:2px}
 .pic img{display:block;width:100%;height:auto;max-height:min(66vh,760px);object-fit:contain;cursor:zoom-in}
 .pic figure:only-child img{max-height:min(72vh,860px)}
-.cat{max-width:1500px;margin:22px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:22px}.cat section{margin:0}
+.cat{max-width:1500px;margin:22px auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}.cat section{margin:0}
 #zoom{border:0;padding:0;margin:0;background:#000;width:100vw;height:100vh;max-width:100vw;max-height:100vh}#zoom img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-out}
 figure{margin:0;position:relative}figcaption{position:absolute;left:12px;top:12px;background:var(--amber);color:var(--ink);font-weight:750;font-size:20px;padding:4px 10px;border-radius:8px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:16px 20px 20px}
@@ -27,12 +27,38 @@ figure{margin:0;position:relative}figcaption{position:absolute;left:12px;top:12p
 .opt:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .opt[aria-pressed=true]{border-color:var(--amber);background:#2a2110}
 .note{padding:0 20px 20px}.note label{display:block;font-size:14px;color:var(--dim);margin-bottom:6px}.note textarea{width:100%;font:16px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;color:var(--text);background:#0d1426;border:2px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;min-height:56px}.note textarea:focus-visible{outline:3px solid #fff;outline-offset:2px;border-color:var(--amber)}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#0a0f1ef2;border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.bar code{flex:1 1 300px;font:15px/1.4 ui-monospace,Menlo,monospace;color:var(--text);overflow-wrap:anywhere}
-.bar button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:12px 18px;min-height:48px;cursor:pointer}
-#copy{background:var(--amber);color:var(--ink)}
-#picks{background:#1c2744;color:var(--text)}
+button{font:inherit}
+#side button,#side-open,.end button{font-weight:600;border:0;border-radius:10px;padding:10px 16px;min-height:48px;cursor:pointer;background:#1c2744;color:var(--text)}
+#side .copy,.end .copy{background:var(--amber);color:var(--ink)}
+#side button:focus-visible,#side a:focus-visible,#side-open:focus-visible,.end button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#side code{font:15px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+#count{font-size:14px;color:var(--dim)}
+.end{max-width:1500px;margin:22px auto;padding:0 20px;text-align:right}
+#side-hide,#side-open{display:none}
+/* Narrow screen: the tools are a bar at the bottom, without the list. */
+@media (max-width:759px){body{padding-bottom:210px}
+#side{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0a0f1ef2;border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tools code{flex:1 1 100%;max-height:4.2em;overflow-y:auto}.tools button{flex:1 1 auto}
+#count,#list,.end{display:none}}
+/* Wide screen: a sidebar with the tools and the list of questions. */
+@media (min-width:760px){:root{--sw:236px}html{scroll-behavior:smooth;scroll-padding-top:16px}body{padding:0 20px 40px calc(var(--sw) + 20px)}
+#side{position:fixed;left:0;top:0;bottom:0;width:var(--sw);z-index:5;background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.tools{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--card);border-bottom:1px solid var(--line)}
+.tools .copy{flex:1 1 130px;order:-2;line-height:1.25}#side #side-hide{display:block;order:-1;width:44px;padding:0;color:var(--dim)}
+#picks,#count,.tools code{flex:1 1 100%}.tools code{max-height:7em;overflow-y:auto}
+#list{padding:8px 6px}#list h3{margin:12px 10px 4px;font-size:13px;font-weight:600;color:var(--dim)}
+#list a{display:flex;gap:10px;align-items:center;min-height:48px;padding:6px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:15px;line-height:1.3}
+#list a:hover{background:var(--card)}#list a.cur{background:#1c2744;font-weight:650}
+#list b{flex:none;min-width:1.6em;color:var(--amber)}#list span{flex:1;overflow-wrap:anywhere}
+#list em{flex:none;font-style:normal;font-size:13px;color:var(--dim)}#list em.on{background:var(--amber);color:var(--ink);font-weight:750;border-radius:6px;padding:1px 7px}#list em:empty{display:none}
+.noside{padding-left:20px}.noside #side{display:none}.noside .top{padding-left:64px}
+.noside #side-open{display:block;position:fixed;left:12px;top:12px;z-index:6;width:48px;padding:0}}
+@media (min-width:1180px){:root{--sw:288px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
+<button type="button" id="side-open" aria-label="Show the sidebar" title="Show the sidebar">»</button>
+<!-- The script fills #list from the sections: do not write it by hand. -->
+<nav id="side" aria-label="Questions and answers"><div class="tools"><code id="line" aria-live="polite">No answers yet</code><span id="count"></span><button type="button" id="picks">Take all suggested picks</button><button type="button" class="copy">Copy answers and notes</button><button type="button" id="side-hide" aria-label="Hide the sidebar" title="Hide the sidebar">«</button></div><div id="list"></div></nav>
 <div class="top"><h1>PAGE TITLE</h1><p>Who asks, the date, what the round is about, and where to paste the copied line. Two or three sentences.</p></div>
 
 <!-- A decision: big label, one-line fact, pictures, options, note field. data-q is the label that appears in the copied line. -->
@@ -49,10 +75,21 @@ figure{margin:0;position:relative}figcaption{position:absolute;left:12px;top:12p
 <div class="note"><label for="nC1">Your feedback on item name (optional).</label><textarea id="nC1" data-q="C1" rows="2" placeholder="Anything to add or change"></textarea></div></section>
 </div>
 <dialog id="zoom" aria-label="Picture, full screen"><img alt=""></dialog>
-<div class="bar"><code id="line" aria-live="polite">No answers yet</code><button id="picks">Take all suggested picks</button><button id="copy">Copy answers and notes</button></div><script>
+<p class="end"><button type="button" class="copy">Copy answers and notes</button></p>
+<script>
 {const order=[...new Set([...document.querySelectorAll('.opt,.note textarea')].map(b=>b.dataset.q))];let state={},notes={};
+const asked=[...new Set([...document.querySelectorAll('.opt')].map(b=>b.dataset.q))],spots=[];
+// The list in the sidebar: one link per section, with the pick beside it.
+{const list=document.getElementById('list'),all=[...document.querySelectorAll('section')];
+const add=(title,secs)=>{if(!secs.length)return;const h=document.createElement('h3');h.textContent=title;list.append(h);
+secs.forEach(sec=>{const q=sec.querySelector('[data-q]')?.dataset.q||'';if(!sec.id)sec.id='s'+(all.indexOf(sec)+1);
+const a=document.createElement('a'),b=document.createElement('b'),t=document.createElement('span'),m=document.createElement('em');
+a.href='#'+sec.id;b.textContent=sec.querySelector('.num')?.textContent||q;t.textContent=sec.querySelector('h2')?.textContent||'';a.append(b,t,m);list.append(a);spots.push({a,m,q,sec});});};
+add('Decisions',all.filter(x=>x.querySelector('.opt')));add('Items',all.filter(x=>!x.querySelector('.opt')));}
 function answer(){return order.filter(n=>state[n]).map(n=>n+state[n]).join(', ');}
-function draw(){document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',String(state[b.dataset.q]===b.dataset.v)));
+function draw(){spots.forEach(({m,q})=>{const n=!!(notes[q]||'').trim();m.textContent=state[q]?state[q]+(n?' + note':''):n?'Note':'';m.classList.toggle('on',!!state[q]);});
+document.getElementById('count').textContent=asked.length?asked.filter(q=>state[q]).length+' of '+asked.length+' answered':'';
+document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',String(state[b.dataset.q]===b.dataset.v)));
 const k=order.filter(n=>(notes[n]||'').trim()).length;document.getElementById('line').textContent=(answer()||'No answers yet')+(k?'  + '+k+(k>1?' notes':' note'):'');}
 function full(){return [answer()].concat(order.filter(n=>(notes[n]||'').trim()).map(n=>n+': '+notes[n].trim())).filter(Boolean).join('\n');}
 function keep(){try{localStorage.setItem('decision-page-CHANGE-ME',JSON.stringify({state,notes}));}catch(_){}}
@@ -60,7 +97,22 @@ function start(d){let s=null;try{s=JSON.parse(localStorage.getItem('decision-pag
 document.addEventListener('input',e=>{const t=e.target.closest('.note textarea');if(!t)return;notes[t.dataset.q]=t.value;keep();draw();});
 document.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const q=b.dataset.q;if(state[q]===b.dataset.v)delete state[q];else state[q]=b.dataset.v;keep();draw();});
 document.getElementById('picks').addEventListener('click',()=>{document.querySelectorAll('.opts[data-lead]').forEach(o=>{const b=o.querySelector('.opt:has(i)')||o.querySelector('.opt');if(!state[b.dataset.q])state[b.dataset.q]=b.dataset.v;});keep();draw();});
-document.getElementById('copy').addEventListener('click',async e=>{const t=full();try{await navigator.clipboard.writeText(t);e.target.textContent='Copied';}catch(_){e.target.textContent='Select the line and copy';}setTimeout(()=>e.target.textContent='Copy answers and notes',1800);});
+document.querySelectorAll('.copy').forEach(c=>c.addEventListener('click',async()=>{const t=full();try{await navigator.clipboard.writeText(t);c.textContent='Copied';}catch(_){c.textContent='Select the line and copy';}setTimeout(()=>c.textContent='Copy answers and notes',1800);}));
+// The sidebar can be hidden. The choice holds for every decision page in this browser.
+function side(hide,by){document.body.classList.toggle('noside',hide);if(!by)return;document.getElementById(hide?'side-open':'side-hide').focus();try{localStorage.setItem('decision-page-sidebar',hide?'hidden':'shown');}catch(_){}}
+document.getElementById('side-hide').addEventListener('click',()=>side(true,true));
+document.getElementById('side-open').addEventListener('click',()=>side(false,true));
+try{side(localStorage.getItem('decision-page-sidebar')==='hidden');}catch(_){}
+// The list shows where the reader is. Catalog cards share a row, so the card the reader went to wins over its neighbours.
+let queued=false;
+function follow(){queued=false;const vis=spots.map(s=>({s,r:s.sec.getBoundingClientRect()})),atEnd=innerHeight+scrollY>=document.documentElement.scrollHeight-4&&scrollY>0;
+let c=vis.filter(v=>v.r.top<140);const top=Math.max(...c.map(v=>v.r.top));c=atEnd?vis.filter(v=>v.r.bottom>0&&v.r.top<innerHeight):c.filter(v=>v.r.top>top-4);
+const hit=(c.find(v=>'#'+v.s.sec.id===location.hash)||(atEnd?c[c.length-1]:c[0]))?.s;
+spots.forEach(s=>{const on=s===hit;if(on===s.a.classList.contains('cur'))return;s.a.classList.toggle('cur',on);if(!on){s.a.removeAttribute('aria-current');return;}
+s.a.setAttribute('aria-current','true');const n=document.getElementById('side'),b=s.a.getBoundingClientRect(),low=document.querySelector('.tools').getBoundingClientRect().bottom;
+if(n.scrollHeight>n.clientHeight&&(b.top<low||b.bottom>innerHeight-20))n.scrollTop+=b.top-(low+innerHeight)/2;});}
+const later=()=>{if(!queued){queued=true;requestAnimationFrame(follow);}};
+addEventListener('scroll',later,{passive:true});addEventListener('resize',later);addEventListener('hashchange',later);follow();
 document.addEventListener('click',e=>{const z=document.getElementById('zoom');if(e.target.closest('#zoom')){z.close();return;}const i=e.target.closest('.pic img');if(!i)return;z.firstElementChild.src=i.currentSrc||i.src;z.firstElementChild.alt=i.alt;z.showModal();});
 window.claude?.hot?.snapshot(()=>({state,notes}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});}
