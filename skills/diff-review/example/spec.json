@@ -2,6 +2,12 @@
   "title": "Notes API rate limit: the diff, block by block",
   "shows": "One request through the new rate-limit middleware of the Notes API, and the token bucket that decides if the request continues.",
   "answers": "When does a client get a 429, and what must an environment set to turn the limit on?",
+  "terms": [
+    {"term": "Middleware", "means": "Code that sees each request before the code that handles it."},
+    {"term": "Bucket", "means": "The counter of one client. It holds tokens."},
+    {"term": "Token", "means": "The right to send one request. Tokens come back over time."},
+    {"term": "Burst", "means": "The size of a full bucket: how many requests a client can send at once."}
+  ],
   "patch": "change.diff",
   "repo_name": "notes-api",
   "branch": "add-rate-limit",
@@ -11,15 +17,6 @@
     {"key": "wiring", "name": "Wiring", "subtitle": "Where the app loads the limiter, and its settings.", "colour": "blue"},
     {"key": "checks", "name": "Checks", "subtitle": "Tests and test data. Nothing here runs in the request path.", "colour": "purple"}
   ],
-  "diagram": {
-    "file": "flow.svg",
-    "legend": [
-      {"line": "old", "text": "request path today"},
-      {"line": "new", "text": "new call"},
-      {"line": "hit", "text": "request stops here"},
-      "1 2 3 = one client request"
-    ]
-  },
   "no_read": {
     "config/secrets.yaml": [
       "@ top of file",
@@ -29,33 +26,44 @@
   },
   "rows": [
     {"area": "limiter", "file": "api/ratelimit.py", "kind": "python", "blocks": [
-      {"start": "^import time", "title": "Defaults",
+      {"start": "^import time", "title": "Defaults", "small": true,
+     "context": "A config can leave the numbers out, so the code needs values of its own.",
        "what": "The rate and the burst that apply when the config gives none.",
        "points": ["`DEFAULT_RATE` is tokens per second. `DEFAULT_BURST` is the size of a full bucket."]},
-      {"start": "^class TokenBucket", "title": "TokenBucket: one bucket per client",
+      {"start": "^class TokenBucket", "title": "Count requests per client",
+     "context": "A fixed count per minute stops a client that sends a short, normal peak. A token bucket allows a peak and still limits the average.",
        "what": "A counter that fills at `rate` tokens per second up to `burst`. Each request takes one token.",
        "points": ["`take` returns `False` when less than one token is left.",
                   "The clock is a parameter, so the tests can move time."],
        "extra": {"file": "bucket-example.html"}},
-      {"start": "^def rate_limit", "title": "rate_limit: the middleware",
+      {"start": "^def rate_limit", "title": "Refuse a client over the limit",
+     "context": "The limit must work before the API does any work for the request. So it runs as middleware, in front of all routes.",
        "what": "Finds the bucket of the client and takes one token. With no token left it answers 429 and does not call the handler.",
        "points": ["The client key is the `X-Api-Key` header. Without the header it is the remote address.",
                   "`Retry-After` is the wait in full seconds, rounded up.",
                   "Buckets live in process memory. A restart gives every client a full bucket."]}
     ]},
     {"area": "wiring", "file": "api/app.py", "kind": "python", "title": "The app loads the middleware",
+     "before": "`build_app` puts the API together. It registers the routes, and each request goes directly to them.",
+     "context": "Middleware does nothing until the app loads it. The place matters too: it must come before the routes.",
      "what": "Adds the middleware before the routes, and only when `rate_limit.enabled` is true.",
      "points": ["With the setting off, the request path is the same as before.", "The version goes to `1.5.0`."]},
-    {"area": "wiring", "file": "config/default.yaml", "kind": "config", "title": "Settings, off by default",
+    {"area": "wiring", "file": "config/default.yaml", "kind": "config", "title": "Settings, off by default", "small": true,
+     "before": "This file holds the settings that every environment starts from.",
+     "context": "Each environment has its own traffic, so each one must choose its own limit.",
      "what": "Adds the `rate_limit` section with the limit turned off.",
      "points": ["An environment must set `enabled: true` to get the limit."]},
-    {"area": "wiring", "file": "config/secrets.yaml", "kind": "secret", "title": "Bypass key",
+    {"area": "wiring", "file": "config/secrets.yaml", "kind": "secret", "title": "Bypass key", "small": true,
+     "before": "This file holds the secret values of the app, such as the storage password.",
+     "context": "Some internal clients must not be limited. A secret key is meant to identify them.",
      "what": "Adds one secret, `rate_limit_bypass_key`. No code in this change reads it yet.",
      "points": ["The agent did not read this file. The lines are typed in by hand and the values are left out."]},
     {"area": "checks", "file": "tests/test_ratelimit.py", "kind": "test", "title": "Unit tests for the limiter",
+     "context": "A limit that depends on time is hard to check by hand.",
      "what": "Tests the bucket with a fake clock, and the middleware for the 429 answer.",
-     "points": [], "collapsed": true},
-    {"area": "checks", "files": ["tests/fixtures/*.json"], "kind": "test data", "title": "Request sequences",
+     "points": [], "small": true},
+    {"area": "checks", "files": ["tests/fixtures/*.json"], "kind": "test data", "title": "Request sequences", "small": true,
+     "context": "Fixed input makes the result of a limiter easy to compare.",
      "what": "Two sequences of requests with the status that each request must get.",
      "points": ["No test in this change loads them."]}
   ]
