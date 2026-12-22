@@ -1,6 +1,6 @@
 ---
 name: visual-map
-description: Build a single-file static system map (software stack, service architecture, infrastructure, data pipeline) with auto-laid-out boxes, animated dashed edges that show which way data moves, click-to-focus, collapsible groups for large systems and named flows traced end to end. Use when the user says /visual-map, "map this system", "diagram the stack", "architecture diagram", "show the data flow", or wants to see how the parts of a system connect rather than learn a mechanism step by step.
+description: 'Build an HTML map of a system (software stack, services, infrastructure, data pipeline): boxes laid out automatically, edges that show which way data moves, and named flows traced end to end. Use when the user says /visual-map, "map this system", "diagram the stack", "architecture diagram", "show the data flow", or wants to see how parts connect. Not for steps and decisions, use visual-process.'
 ---
 
 # visual-map

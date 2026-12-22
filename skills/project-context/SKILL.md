@@ -1,6 +1,6 @@
 ---
 name: project-context
-description: Ensure PROJECT_CONTEXT.md exists, is referenced from CLAUDE.md, and is current — the project-level map that outlives every effort under it. Use when the user asks to create, check, refresh or review a project's context, when starting work in a repo whose non-code context is unclear (who the client is, what the pressure is, what is deliberately unfinished), and as step 0 of any skill that needs the project's intent before naming its own. Idempotent — safe to run at any time, silent when nothing needs fixing.
+description: 'Create or refresh PROJECT_CONTEXT.md, the project map that outlives every single effort, and reference it from CLAUDE.md. Use when the user asks to create, check, refresh or review a project''s context, when a repo''s non-code context is unclear (who the client is, what the pressure is, what is deliberately unfinished), and as step 0 of a skill that needs the project''s intent. Safe to run at any time, silent when nothing needs fixing.'
 ---
 
 # project-context

@@ -1,6 +1,6 @@
 ---
 name: visual-explain
-description: Build a single-file scrollytelling explainer (sticky graphic left, prose steps right) for a technical concept, protocol, flow, mechanism or architecture. 2D SVG for abstract flows, Three.js for spatial mechanisms. Use when the user says /visual-explain, "visualize this", "make an explainer", "scrollytelling", or wants to learn a concept visually.
+description: 'Build a scrollytelling HTML page that teaches one concept, protocol or mechanism step by step: a graphic that stays in view (2D SVG or Three.js) beside prose steps. Use when the user says /visual-explain, "make an explainer", "scrollytelling", or wants to learn a concept visually. Not for how the parts of a system connect, use visual-map. If the format is open, use explain.'
 ---
 
 # visual-explain

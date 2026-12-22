@@ -1,6 +1,6 @@
 ---
 name: decision-page
-description: Build one HTML page that collects a round of decisions from one person - a card per decision with labelled pictures, tap options with the suggested pick marked, a note field, and a bar that copies all answers as one line to paste back in the chat. Also covers a catalog of items to comment on. Use when several decisions are open at once (above all with pictures), when the user says "decision page", "decision html", "review page", "feedback page", "component catalog", "show me the options as a page", or answers better by tapping than by typing.
+description: 'Build one HTML page that collects a round of decisions from one person: a card per decision with pictures, options to tap, a suggested pick and a note field, and one line of answers to paste back. Also a catalog of items to comment on. Use when about three or more decisions are open, or fewer that need pictures side by side, or the user says "decision page", "decision html", "feedback page", "component catalog", "show me the options as a page". Not for reviewing a code change, use diff-review.'
 ---
 
 # decision-page

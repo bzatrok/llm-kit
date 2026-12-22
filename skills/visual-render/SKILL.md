@@ -1,6 +1,6 @@
 ---
 name: visual-render
-description: Render a real system — an API gateway, a service mesh, a pipeline, a cluster, read from its actual config or code — as a crafted, animated isometric figure built on the Anatomy kit, without forcing a physical-machine metaphor. Every module, connection and number in the drawing maps to something found in the source. Use when the user says /visual-render, "render this system", "draw my gateway/cluster/pipeline", "isometric figure of our setup", or wants Anatomy-quality drawings of real infrastructure or abstract systems.
+description: 'Draw a real system (API gateway, service mesh, pipeline, cluster), read from its own config or code, as an animated isometric figure built on the Anatomy kit. Every module, connection and number comes from the source. Use when the user says /visual-render, "render this system", "draw my gateway/cluster/pipeline", "isometric figure of our setup", or wants Anatomy-quality drawings of real infrastructure or abstract systems. Not for a plain box diagram, use visual-map.'
 ---
 
 # visual-render

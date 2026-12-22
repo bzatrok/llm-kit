@@ -1,6 +1,6 @@
 ---
 name: marktplaats
-description: Sell second-hand items on Marktplaats end to end through the local Chrome browser — research a price and post a listing from a product name plus photos, check listings for new messages and bids, draft replies, close deals, and manage live listings. Every outgoing message is drafted and shown for approval before it sends; nothing is sent, published or agreed autonomously. Use when the user wants to list something on Marktplaats, check on what they're selling, answer a buyer, or simply invokes it with no further detail — in that case it orients and asks what they want.
+description: 'Sell second-hand items on Marktplaats through the local Chrome browser: research a price, post a listing from a name and photos, check messages and bids, draft replies, close deals. Nothing is sent, published or agreed without the user''s approval. Use when the user wants to list something on Marktplaats, check on what they are selling, answer a buyer, or invokes it bare, in which case it asks what they want.'
 ---
 
 # marktplaats

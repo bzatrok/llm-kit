@@ -1,6 +1,6 @@
 ---
 name: teamwork
-description: Use when work should be split across agents with Claude as lead — one fresh agent per board row (the Lead loop), Claude subagents first (Sonnet by default; which model, how many) and OpenCode agents (DeepSeek, GLM, gpt-6-luna) second, mixed into the same batch where rows fit. Triggers: /teamwork, "split this up", "use subagents", "fan out", "use opencode", "use GLM", "use ollama cloud", "fire up Luna", "use OpenAI agents", "use the local model", "save my Claude limits", "keep working while limits reset", or any task with several independent parts. Every repo that fans out has a shared task board file (`TASKS.md`) changed only through a claim script. Covers routing, models and effort, budgets, briefs, sizing, launching, monitoring, review and the failures seen on game-port work.
+description: 'Split work across agents with Claude as lead: one fresh agent per row of a shared task board, Claude subagents first, OpenCode agents (DeepSeek, GLM, gpt-6-luna) second. Use when a task has several independent parts, or the user says /teamwork, "split this up", "use subagents", "fan out", "use opencode", "use GLM", "use ollama cloud", "fire up Luna", "use OpenAI agents", "use the local model", "save my Claude limits", "keep working while limits reset".'
 ---
 
 # Teamwork

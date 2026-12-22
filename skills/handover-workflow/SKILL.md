@@ -1,6 +1,6 @@
 ---
 name: handover-workflow
-description: Use when the user asks to write/create a handover doc, plan work for a fresh agent, hand off a task, or run/execute a handover file ("execute this file: ..."), or asks about the handover log/tracker or the effort's destination, decisions, or scope. Covers both authoring handovers and executing them in a clean-context session.
+description: 'Write a handover doc that a session with no context can carry out, or carry one out. Use when the user asks to write or create a handover, plan work for a fresh agent, hand off a task, run or execute a handover file ("execute this file"), or asks about the handover log or tracker, or about the destination, decisions or scope of the effort. Not for the lasting map of a project, use project-context.'
 ---
 
 # Handover Workflow

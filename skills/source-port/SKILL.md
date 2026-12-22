@@ -1,6 +1,6 @@
 ---
 name: source-port
-description: Use when the user wants a native program they own rebuilt as compiling source from its shipped binary (a game to another platform, an unmaintained tool kept alive), when they ask how long such a port takes or how to split it across agents, or when a session finds itself decompiling more than a handful of functions. Triggers: "port this binary", "decompile the game", "rebuild from the ELF", "source port", "run it on the iPad", "like OpenTDU / Open-IG / re3". Not for understanding one function or one feature of someone else's app (use rea for that). For programs with source available (an OpenJK-style engine), skip to phase 3b.
+description: 'Rebuild a native program that the user owns as compiling source, from its shipped binary: a game for another platform, an unmaintained tool kept alive. Use when the user says "port this binary", "decompile the game", "rebuild from the ELF", "source port", "run it on the iPad", "like OpenTDU / Open-IG / re3", asks how long such a port takes or how to split it across agents, or when a session decompiles more than a handful of functions. Not for understanding one function or feature of someone else''s app.'
 ---
 
 # Porting binaries to source
