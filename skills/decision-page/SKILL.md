@@ -14,7 +14,7 @@ Produce ONE HTML page from `template.html` in this folder. The reader scrolls it
 1. **Top**: title, who asks, the date, what the round is about, where to paste the line. Two or three sentences.
 2. **A card per decision** (`<section>`): a large label (`1`, `2`, or a letter), the question as the heading, one line of fact, the pictures, the options, a note field.
 3. **A catalog** (optional, `<div class="cat">`): small cards in a grid, one picture and a note field each, no options. For "show me everything and let me comment".
-4. **The bar**, fixed at the bottom: the answer line so far, "Take all suggested picks", "Copy answers and notes".
+4. **The sidebar**, fixed at the left: "Copy answers and notes", the answer line so far, "Take all suggested picks", and a list of all questions and items. The list shows the pick beside each question. The script builds the list from the sections, so do not write it by hand. On a screen narrower than 760 px the sidebar is a bar at the bottom, without the list.
 
 ## Content rules
 
@@ -29,17 +29,19 @@ Produce ONE HTML page from `template.html` in this folder. The reader scrolls it
 ## Layout rules (each one comes from a page that failed)
 
 - **No picture taller than the screen.** Pictures get `max-height: min(66vh, 760px)` with `object-fit: contain`. A picture at full card width on a wide monitor fills the whole window and the reader sees one tank and no question.
-- **Pictures sit side by side when there is room**: a grid with `auto-fit` and a minimum column of about 620 px, so two columns on a laptop and one on a phone. Options that are compared belong in one row.
+- **Pictures sit side by side when there is room**: a grid with `auto-fit` and a minimum column of about 460 px, so two columns on a laptop beside the sidebar and one on a phone. Options that are compared belong in one row.
 - **Tap a picture to see it full screen** (a `<dialog>`; tap again or Escape closes). So the grid may show them small.
-- **Catalog cards go in their own grid** (minimum about 440 px), three across on a laptop.
+- **Catalog cards go in their own grid** (minimum about 340 px), three across on a laptop.
 - **Tap targets are at least 48 px high**, with a gap between them.
-- **The bar must not cover content**: the body has bottom padding as high as the bar on its tallest wrap.
+- **The sidebar and the bar must not cover content**: the body has left padding as wide as the sidebar, and on a phone bottom padding as high as the bar on its tallest wrap.
+- **Headings are short.** The `<h2>` of a card is also its text in the sidebar, so a heading of more than about six words wraps there.
 - **Check it before you send it**: take a screenshot at about 1500 x 900 and at about 400 x 850 with a headless browser, and look at both. The first screen must show the title and at least the first question with its pictures.
 
 ## Behaviour (already in the template)
 
 - State lives in `localStorage` under one key per page. **Change the key** (`decision-page-CHANGE-ME`, two places) and raise it when a new round replaces the questions, or old picks show up on new questions.
 - A second tap on a picked option clears it.
+- The sidebar marks the card the reader is at, and the « button hides the sidebar. That choice holds for all decision pages in the browser.
 - "Take all suggested picks" fills only the questions with no answer yet.
 - The copied text is the answer line, then one line per note (`label: text`). Every `data-q` on an option or a textarea is part of it, in page order.
 - The two `window.claude?.hot` lines keep state across live reloads where that host API exists; they do nothing elsewhere.
