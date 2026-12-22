@@ -350,3 +350,10 @@ worker said so — only after the merge gate passed.
 After the last merge of a batch, write one dated entry in the handover log from the row notes. Commit it
 only when the repo tracks the log. Then offer `diff-review` with the range from the commit before the batch
 to the head. The gate finds what breaks. The user judges if the change is what they wanted.
+
+**Decisions the user must make about something visible** (a screen, a mark the user drew, a
+layout, a bug seen in a snap) go as a picture, not as prose: the real screen or a crop of it,
+each option or reading circled and labelled A, B, C in a bright badge with one line of text
+beside it, and the question in a bar at the top ("Reply A, B, C, or other"). The text message
+asks for the letter. Design proposals follow the same rule: at least two labelled options per
+screen, the label inside the picture.
