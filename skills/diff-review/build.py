@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build one diff-review page: a git diff, one row per block, with a feedback field under each block.
+"""Build one diff-review page: a git diff, one row per block, with comments on code lines.
 
 Usage:
   build.py <spec.json> <out.html> [--repo <path>]     build the page
@@ -22,6 +22,7 @@ import re
 import subprocess
 import sys
 
+CLIP_OVER = 22  # an open block with more shown lines than this starts folded; the template sets the visible height
 TEMPLATE = pathlib.Path(__file__).with_name("template.html")
 
 PALETTE = {
@@ -29,14 +30,13 @@ PALETTE = {
     "purple": ("#7a5ca8", "#b79be0"), "amber": ("#946312", "#e0b070"), "green": ("#3d7f2f", "#8fd07a"),
     "pink": ("#b03f7a", "#ea8fbf"), "slate": ("#56606e", "#a3adba"),
 }
-SPEC_KEYS = {"title", "shows", "answers", "id", "range", "patch", "repo_name", "branch", "head", "facts",
-             "strip_comments", "line_numbers", "areas", "diagram", "no_read", "rows"}
+SPEC_KEYS = {"title", "shows", "terms", "answers", "id", "range", "patch", "repo_name", "branch", "head", "facts",
+             "strip_comments", "line_numbers", "areas", "no_read", "rows"}
 AREA_KEYS = {"key", "name", "subtitle", "colour", "prefix"}
-ROW_KEYS = {"area", "file", "files", "kind", "title", "what", "points", "collapsed", "hide_code", "extra",
-            "blocks", "strip_comments"}
-BLOCK_KEYS = {"start", "title", "what", "points", "extra", "collapsed"}
-DIAGRAM_KEYS = {"file", "svg", "title", "caption", "legend"}
-RESERVED = {"flow", "general", "count", "toast", "manual", "nostore"}
+ROW_KEYS = {"area", "file", "files", "kind", "title", "before", "context", "what", "points", "collapsed", "hide_code", "extra",
+            "blocks", "strip_comments", "small"}
+BLOCK_KEYS = {"start", "title", "before", "context", "what", "points", "extra", "collapsed", "small"}
+RESERVED = {"tip", "general", "count", "toast", "manual", "nostore", "side-hide", "side-open"}
 
 
 class Problems(Exception):
@@ -350,12 +350,22 @@ def hl_code(text, lang):
     return "".join(out)
 
 
+def yaml_value(text):
+    """An unquoted value gets the string colour too. Block markers, anchors and flow lists stay plain."""
+    out = hl_code(text, "yaml")
+    value = text.strip()
+    if not value or "<span" in out or value[0] in "|>&*{[":
+        return out
+    at = text.index(value)
+    return f'{text[:at]}<span class="s">{html.escape(value, quote=False)}</span>{text[at + len(value):]}'
+
+
 def hl(text, lang):
     if lang == "yaml":
         m = YKEY.match(text)
         if m:
             return (html.escape(m.group(1), quote=False) + f'<span class="y">{html.escape(m.group(2), quote=False)}</span>:'
-                    + hl_code(m.group(4), lang))
+                    + yaml_value(m.group(4)))
     return hl_code(text, lang)
 
 
@@ -367,8 +377,9 @@ def render_code(lines, lang, numbers):
             rows.append(f'<div class="ln h">{gutter}<i></i><span class="tx">… {html.escape(text, quote=False)}</span></div>')
             continue
         cls = {"+": "a", "-": "d", " ": "c"}[sign]
+        at = f' data-n="{no}"' if no else ""
         mark = {"+": "+", "-": "−", " ": ""}[sign]
-        rows.append(f'<div class="ln {cls}">{gutter}<i>{mark}</i><span class="tx">{hl(text, lang) or " "}</span></div>')
+        rows.append(f'<div class="ln {cls}"{at}>{gutter}<i>{mark}</i><span class="tx">{hl(text, lang) or " "}</span></div>')
     return '<pre class="code">' + "".join(rows) + "</pre>"
 
 
@@ -454,8 +465,8 @@ def check_spec(spec):
         where = f"area {a.get('key')!r}"
         unknown(a, AREA_KEYS, where)
         key = a.get("key")
-        if not isinstance(key, str) or not re.match(r"^[a-z][a-z0-9-]*$", key) or key in RESERVED:
-            p.append(f"{where}: key must be lowercase letters, digits and '-', and not one of {sorted(RESERVED)}")
+        if not isinstance(key, str) or not re.match(r"^[a-z][a-z0-9-]*$", key) or key in RESERVED or key.startswith("small-"):
+            p.append(f"{where}: key must be lowercase letters, digits and '-', and not one of {sorted(RESERVED)} or small-*")
             continue
         if key in keys:
             p.append(f"{where}: duplicate key")
@@ -489,6 +500,10 @@ def check_spec(spec):
         if "files" in r and r.get("blocks"):
             p.append(f"{where}: a files row cannot have blocks")
         text(r, "kind", where)
+        if not isinstance(r.get("small", False), bool):
+            p.append(f"{where}: small must be true or false")
+        if r.get("small") and r.get("blocks"):
+            p.append(f"{where}: put small on the blocks, not on a row that has blocks")
         if not isinstance(r.get("points", []), list):
             p.append(f"{where}: points must be a list")
         blocks = r.get("blocks")
@@ -505,19 +520,22 @@ def check_spec(spec):
                 if b.get("start") in starts:
                     p.append(f"{bw}: start is the same as another block of this file")
                 starts.add(b.get("start"))
+                if not isinstance(b.get("small", False), bool):
+                    p.append(f"{bw}: small must be true or false")
                 if not isinstance(b.get("points", []), list):
                     p.append(f"{bw}: points must be a list")
         else:
             text(r, "title", where)
             text(r, "what", where)
-    d = spec.get("diagram")
-    if d is not None:
-        if not isinstance(d, dict):
-            p.append("diagram: must be an object")
-        else:
-            unknown(d, DIAGRAM_KEYS, "diagram")
-            if ("file" in d) == ("svg" in d):
-                p.append("diagram: give exactly one of file or svg")
+    if not isinstance(spec.get("terms", []), list) or not all(
+            isinstance(t, dict) and set(t) == {"term", "means"} and all(isinstance(v, str) and v.strip() for v in t.values())
+            for t in spec.get("terms", [])):
+        p.append('terms: must be a list of {"term": "...", "means": "..."}')
+    for r in rows:
+        for b in r.get("blocks") if isinstance(r.get("blocks"), list) else [r]:
+            for key in ("before", "context"):
+                if not isinstance(b.get(key, ""), str):
+                    p.append(f"{r.get('file') or r.get('files')}: {key} must be text")
     if not isinstance(spec.get("no_read", {}), dict):
         p.append("no_read: must be an object of path to hand-typed lines")
     if p:
@@ -568,23 +586,94 @@ def stat_text(f, lines):
     return " · ".join(parts)
 
 
+def change_text(f):
+    """What the reader must know about the file itself. New and modified files need no word."""
+    return {"deleted": "deleted file", "renamed": f"renamed from {f['old']}"}.get(f["status"], "")
+
+
 def counts(f):
     if f["numstat"]:
         return f["numstat"]
     return sum(1 for l in f["lines"] if l[0] == "+"), sum(1 for l in f["lines"] if l[0] == "-")
 
 
-def block_html(area, bid, kind, title, what, points, stat, path, body, extra, has_code):
-    return f"""<article class="row" id="{bid}" data-area="{area['key']}" style="--ac:var(--a-{area['key']})">
-<div class="say"><div class="tags"><a class="bid" href="#{bid}" title="Link to this block">{bid}</a><span class="tag">{html.escape(area['name'])}</span><span class="kind">{html.escape(kind)}</span>
-<span class="stat">{html.escape(stat)}</span></div>
-<h3>{md(title)}</h3><p class="path">{html.escape(path)}</p><p>{md(what)}</p>{points_html(points)}</div>
-<div class="diff">{body}</div>{f'<div class="extra">{extra}</div>' if extra else ''}
-<div class="fb"><label for="fb-{bid}">Feedback on {bid}</label>
+def extra_html(extra):
+    """The extra panel starts closed. Its first <h4> is the line that opens it."""
+    if not extra:
+        return ""
+    m = re.match(r"\s*<h4[^>]*>(.*?)</h4>", extra, re.S)
+    title, rest = (m.group(1), extra[m.end():]) if m else ("More about this block", extra)
+    return f'<details class="extra"><summary>{title}</summary><div>{rest}</div></details>'
+
+
+def clip(code, shown):
+    """Folds long code of an open block. The page unfolds it on request or when a comment is in it."""
+    if shown <= CLIP_OVER:
+        return code
+    return f'<div class="clip">{code}<button type="button" class="more-code">Show all {shown} lines</button></div>'
+
+
+def term_marker(terms):
+    """Marks the first use of each term in one block. The page shows its meaning on hover, focus or tap."""
+    means = {}
+    for t in terms or []:
+        for word in t["term"].split("/"):
+            means[plain(word).strip().lower()] = plain(t["means"])
+    if not means:
+        return lambda out: out
+    words = "|".join(re.escape(w) for w in sorted(means, key=len, reverse=True))
+    rx = re.compile(rf"<code>.*?</code>|<[^>]+>|(?<![\w-])({words})(s?)(?![\w-])", re.I)
+
+    def mark(out):
+        seen = set()
+
+        def one(m):
+            word = (m.group(1) or "").lower()
+            if not word or word in seen:
+                return m.group(0)
+            seen.add(word)
+            return (f'<span class="term" tabindex="0" aria-describedby="tip" data-means="{html.escape(means[word])}">'
+                    f"{m.group(0)}</span>")
+        return rx.sub(one, out)
+    return mark
+
+
+def say_html(before, context, what, points):
+    if not context and not before:
+        return f"<p>{md(what)}</p>{points_html(points)}"
+    notes = f"<h4>Good to know</h4>{points_html(points)}" if points else ""
+    now = f"<h4>Up to now</h4><p>{md(before)}</p>" if before else ""
+    why = f"<h4>{'Why change it' if before else 'Why'}</h4><p>{md(context)}</p>" if context else ""
+    return f"{now}{why}<h4>{'What changes' if before else 'What this does'}</h4><p>{md(what)}</p>{notes}"
+
+
+def path_html(path):
+    """The full path. It can break after a slash, and the file name stands out."""
+    folder, slash, name = path.rpartition("/")
+    folder = html.escape(folder + slash).replace("/", "/<wbr>")
+    return f"{folder}<strong>{html.escape(name)}</strong>"
+
+
+def block_html(mark, area, bid, kind, title, before, context, what, points, stat, path, name, body, extra, has_code, small, size, change):
+    esc = html.escape
+    tip = esc(f"{path} · {kind} · {stat}")
+    head = "" if small else f'<h3><a class="bid" href="#{bid}" title="Link to this block">{bid}</a> {md(title)}</h3>'
+    note = f' <b>{esc(change)}</b>' if change else ""
+    stale = ("The code in this block changed after you wrote this feedback." if has_code
+             else "This block changed after you wrote this feedback.")
+    colour = f'data-area="{area["key"]}" style="--ac:var(--a-{area["key"]})"'
+    row = f"""<article class="row" {'' if small else f'id="{bid}" '}data-id="{bid}" {colour}>
+<div class="say">{head}<p class="path" title="{tip}"><span>{name}{note}</span></p>{mark(say_html(before, context, what, points))}<button type="button" class="cm">Comment on this part</button></div>
+<div class="diff">{body}</div>{extra_html(extra)}
+<div class="fb" hidden><label for="fb-{bid}">Comment on {bid}</label>
 <textarea id="fb-{bid}" data-block="{bid}" rows="1" placeholder="What must change in this block, or what is not clear?"></textarea>
-<button type="button" class="one quiet" data-block="{bid}" title="Copy the feedback on {bid} only">Copy</button>
-<p class="stale" hidden>{'The code in this block changed after you wrote this feedback.' if has_code else 'This block changed after you wrote this feedback.'}</p></div>
+<button type="button" class="one quiet" data-block="{bid}" title="Copy the feedback on {bid} only">Copy {bid}</button>
+<p class="stale" hidden>{stale}</p></div>
 </article>"""
+    if not small:
+        return row
+    return (f'<details class="sm" id="{bid}" {colour}><summary><span class="bid">{bid}</span><b>{md(title)}</b>'
+            f'<span class="gist">{md(what)}</span><em data-cc="{bid}"></em><i>{esc(size)}</i></summary>{row}</details>')
 
 
 def digest(lines, salt=""):
@@ -657,11 +746,25 @@ def build(spec_path, out_path, repo):
     numbers = spec.get("line_numbers", True)
     areas = {a["key"]: a for a in spec["areas"]}
     sections = {k: [] for k in areas}
+    smalls = {k: [] for k in areas}
+    links = {k: [] for k in areas}
     meta_blocks = []
+    bare, old = [], []
+    mark = term_marker(spec.get("terms"))
 
-    def add(area, bid, kind, title, what, points, stat, path, body, extra, lines, has_code=True, short=None):
-        sections[area["key"]].append(block_html(area, bid, kind, title, what, points, stat, path, body, extra, has_code))
-        meta_blocks.append({"id": bid, "file": path, "title": plain(short or title),
+    def add(area, bid, kind, title, before, context, what, points, stat, path, body, extra, lines, has_code=True, small=False,
+            name=None, size="", change=""):
+        out = block_html(mark, area, bid, kind, title, before, context, what, points, stat, path, name or path_html(path), body, extra,
+                         has_code, small, size, change)
+        (smalls if small else sections)[area["key"]].append(out)
+        if not small and not context:
+            bare.append(bid)
+        if not before and has_code and files.get(path, {}).get("status") == "modified":
+            old.append(bid)
+        if not small:
+            links[area["key"]].append(f'<a href="#{bid}" title="{bid}"><span>{html.escape(plain(title))}</span>'
+                                      f'<em data-cc="{bid}"></em></a>')
+        meta_blocks.append({"id": bid, "file": path, "title": plain(title),
                             "hash": digest(lines, body if not has_code else "")})
 
     for a in spec["areas"]:
@@ -678,8 +781,9 @@ def build(spec_path, out_path, repo):
                                 for p in group)
                 body = f'<details><summary>Show the {len(group)} files</summary><ul class="flist">{items}</ul></details>'
                 stat = f"{len(group)} files · +{added}" + (f" −{deleted}" if deleted else "")
-                add(a, r["_id"], r["kind"], r["title"], r["what"], r.get("points", []), stat, ", ".join(r["files"]),
-                    body, extra, [], has_code=False)
+                add(a, r["_id"], r["kind"], r["title"], r.get("before", ""), r.get("context", ""), r["what"], r.get("points", []), stat, ", ".join(r["files"]),
+                    body, extra, [], has_code=False, small=r.get("small", False), name=html.escape(", ".join(r["files"])),
+                    size=f"+{added}" + (f" −{deleted}" if deleted else ""))
                 continue
             path = r["file"]
             f = files[path]
@@ -693,17 +797,17 @@ def build(spec_path, out_path, repo):
             if r.get("blocks"):
                 if r.get("hide_code") or f["binary"]:
                     fail(f"{where}: a row with blocks needs its code shown")
-                name = path.rsplit("/", 1)[-1]
                 parts = split_blocks(path, lines, [b["start"] for b in r["blocks"]])
                 for k, (part, b) in enumerate(zip(parts, r["blocks"]), 1):
                     part = collapse_blanks(part)
                     shown = sum(1 for l in part if l[0] != "@")
                     code = render_code(part, lang, numbers)
-                    body = f"<details><summary>Show {shown} lines</summary>{code}</details>" if b.get("collapsed") else code
+                    body = f"<details><summary>Show {shown} lines</summary>{code}</details>" if b.get("collapsed") and not b.get("small") else code if b.get("small") else clip(code, shown)
                     pa, pd = sum(1 for l in part if l[0] == "+"), sum(1 for l in part if l[0] == "-")
                     stat = f"block {k} of {len(parts)} · +{pa}" + (f" −{pd}" if pd else "") + " shown"
-                    add(a, b["_id"], r["kind"], f"{name} · {b['title']}", b["what"], b.get("points", []), stat, path, body,
-                        load_html(b.get("extra"), base, f"{where} block {k}: extra"), part, short=b["title"])
+                    add(a, b["_id"], r["kind"], b['title'], b.get("before", ""), b.get("context", ""), b["what"], b.get("points", []), stat, path, body,
+                        load_html(b.get("extra"), base, f"{where} block {k}: extra"), part,
+                        small=b.get("small", False), size=f"+{pa}" + (f" −{pd}" if pd else ""), change=change_text(f))
                 if extra:
                     fail(f"{where}: put extra on a block, not on a row that has blocks")
                 continue
@@ -716,12 +820,14 @@ def build(spec_path, out_path, repo):
                 body, has_code = '<div class="nocode">Binary file. The content is not shown.</div>', False
             elif not lines:
                 body, has_code = '<div class="nocode">No lines to show: only the name or the mode of this file changed, or only comments.</div>', False
-            elif r.get("collapsed"):
+            elif r.get("collapsed") and not r.get("small"):
                 body = f"<details><summary>Show {shown} lines</summary>{render_code(lines, lang, numbers)}</details>"
             else:
                 body = render_code(lines, lang, numbers)
-            add(a, r["_id"], r["kind"], r["title"], r["what"], r.get("points", []), stat_text(f, lines), path, body, extra,
-                lines if has_code else f["lines"], has_code or bool(f["lines"]))
+                body = body if r.get("small") else clip(body, shown)
+            add(a, r["_id"], r["kind"], r["title"], r.get("before", ""), r.get("context", ""), r["what"], r.get("points", []), stat_text(f, lines), path, body, extra,
+                lines if has_code else f["lines"], has_code or bool(f["lines"]),
+                small=r.get("small", False), size=stat_text(f, lines).split(" · ")[0], change=change_text(f))
 
     ids = [b["id"] for b in meta_blocks]
     if len(set(ids)) != len(ids):
@@ -732,46 +838,24 @@ def build(spec_path, out_path, repo):
     body = []
     for a in spec["areas"]:
         mine = [p for p, r in owner.items() if r["area"] == a["key"]]
-        if not sections[a["key"]]:
+        if not sections[a["key"]] and not smalls[a["key"]]:
             fail(f"area {a['key']!r}: no rows. Remove the area or give it rows.")
         adds = sum(counts(files[p])[0] for p in mine)
+        few = smalls[a["key"]]
+        if few:
+            label = f"{len(few)} small {'part' if len(few) == 1 else 'parts'}"
+            sections[a["key"]].append(f'<div class="small" id="small-{a["key"]}"><h4>{label} </h4>'
+                                      f'{"".join(few)}</div>')
+            links[a["key"]].append(f'<a class="more" href="#small-{a["key"]}">+ {label}</a>')
         body.append(f'<section id="{a["key"]}" style="--ac:var(--a-{a["key"]})"><header class="sec"><h2>{md(a["name"])}</h2>'
-                    f'<p>{md(a["subtitle"])}</p><span>{len(mine)} {"file" if len(mine) == 1 else "files"} · +{adds}</span></header>'
+                    f'<p title="{len(mine)} {"file" if len(mine) == 1 else "files"} · +{adds}">{md(a["subtitle"])}</p></header>'
                     f'{"".join(sections[a["key"]])}</section>')
 
-    # diagram
-    figure, nav = "", []
-    d = spec.get("diagram")
-    if d:
-        svg = load_html(d.get("svg") or {"file": d["file"]}, base, "diagram")
-        if "<svg" not in svg:
-            fail("diagram: no <svg> element found")
-        targets = set(areas) | set(ids)
-        for href in re.findall(r"href\s*=\s*[\"']#([^\"']+)[\"']", svg):
-            if href not in targets:
-                fail(f"diagram: link #{href} points to no area key and no block id")
-        for key in re.findall(r"data-area\s*=\s*[\"']([^\"']+)[\"']", svg):
-            if key not in areas:
-                fail(f"diagram: data-area {key!r} is not an area key")
-        svg = re.sub(r"(<g\b[^>]*\bdata-area\s*=\s*[\"'])([^\"']+)([\"'])", r'\1\2\3 style="--ac:var(--a-\2)"', svg)
-        legend = ""
-        if d.get("legend"):
-            items = []
-            for item in d["legend"]:
-                if isinstance(item, dict):
-                    items.append(f'<span><i class="{html.escape(item.get("line", "old"))}"></i>{md(item.get("text", ""))}</span>')
-                else:
-                    items.append(f"<span>{md(item)}</span>")
-            legend = f'<div class="legend">{"".join(items)}</div>'
-        caption = d.get("caption", "Coloured boxes are new. Grey boxes exist today. Click a coloured box to go to its rows.")
-        figure = (f'<div class="fig" id="flow"><h2>{md(d.get("title", "Where each part of the change is"))}</h2>'
-                  f"<p>{md(caption)}</p>{svg}{legend}</div>")
-        nav.append('<a href="#flow">Flow</a>')
-    else:
-        print("warning: no diagram. Add one unless the whole change sits in one place.", file=sys.stderr)
+    nav = []
     for a in spec["areas"]:
-        nav.append(f'<a href="#{a["key"]}" style="--ac:var(--a-{a["key"]})">{html.escape(a["name"])}</a>')
-    nav.append('<a href="#general">General</a>')
+        nav.append(f'<div class="grp" style="--ac:var(--a-{a["key"]})"><a class="top" href="#{a["key"]}">{html.escape(a["name"])}</a>'
+                   f'<div class="blocks">{"".join(links[a["key"]])}</div></div>')
+    nav.append('<a class="top" href="#general">General feedback</a>')
 
     light = "".join(f"--a-{a['key']}:{(PALETTE.get(a['colour']) if isinstance(a['colour'], str) else (a['colour']['light'], a['colour']['dark']))[0]};"
                     for a in spec["areas"])
@@ -779,35 +863,38 @@ def build(spec_path, out_path, repo):
                    for a in spec["areas"])
     area_css = f":root{{{light}}}\n@media (prefers-color-scheme:dark){{:root{{{dark}}}}}"
 
-    pills = []
+    line = []
     if facts.get("branch"):
-        pills.append(f"Branch <code>{html.escape(facts['branch'])}</code>"
-                     + (f" at <code>{html.escape(facts['head'])}</code>" if facts.get("head") else ""))
-    if facts.get("commits"):
-        n = facts["commits"]
-        pills.append(f"{n} {'commit' if n == '1' else 'commits'} against <code>{html.escape(facts['base'])}</code>")
+        line.append(f"<code>{html.escape(facts['branch'])}</code>"
+                    + (f" at <code>{html.escape(facts['head'])}</code>" if facts.get("head") else ""))
     elif facts.get("range"):
-        pills.append(f"Range <code>{html.escape(facts['range'])}</code>")
-    pills += [f"{len(files)} {'file' if len(files) == 1 else 'files'}", f"+{total_a} lines added", f"−{total_d} lines removed",
-              f"{len(ids)} blocks"]
-    if strip_all:
-        pills.append("Comment lines are left out of the code")
+        line.append(html.escape(facts["range"]))
+    line.append(f"{len(files)} {'file' if len(files) == 1 else 'files'}, +{total_a} −{total_d}")
     if typed:
-        pills.append(f"{len(typed)} {'file' if len(typed) == 1 else 'files'} typed in by hand, not read")
-    pills += [md(x) for x in spec.get("facts", [])]
+        line.append(f"{len(typed)} {'file' if len(typed) == 1 else 'files'} not read, typed in by hand")
+    if strip_all:
+        line.append("comment lines left out")
+    line += [md(x) for x in spec.get("facts", [])]
+    tip = f"Range {facts['range']}" if facts.get("range") else ""
+    if facts.get("commits"):
+        tip += f", {facts['commits']} {'commit' if facts['commits'] == '1' else 'commits'}"
 
+    if old:
+        print("warning: blocks of an existing file with no \"before\" (what it does up to now): " + ", ".join(old), file=sys.stderr)
+    if bare:
+        print("warning: open blocks with no context: " + ", ".join(bare), file=sys.stderr)
     page_id = spec.get("id") or "/".join(x for x in (facts.get("repo"), facts.get("branch"), spec_path.parent.name) if x)
     meta = {"pageId": page_id, "title": plain(spec["title"]), "repo": facts.get("repo", ""), "branch": facts.get("branch", ""),
             "head": facts.get("head", ""), "range": facts.get("range", ""), "spec": str(spec_path),
             "built": datetime.date.today().isoformat(), "blocks": meta_blocks}
-    lead = (f'<p class="lead"><b>Shows:</b> {md(spec["shows"])}</p>\n<p class="lead"><b>Answers:</b> {md(spec["answers"])}</p>\n'
-            '<p class="lead">Each block has an id and a feedback field. Write in the fields, then press '
-            '<b>Copy all feedback</b> and paste the text to the agent.</p>')
+    lead = f'<p class="lead">{md(spec["shows"])}</p>'
+    about = (f'<details class="about"><summary>About this page</summary><p><b>Questions it answers:</b> {md(spec["answers"])}</p>'
+            f'<p>{" · ".join(line)}</p>{f"<p>{html.escape(tip)}</p>" if tip else ""}</details>')
     page = TEMPLATE.read_text(encoding="utf-8")
     for token, value in (
         ("<!--@TITLE-->", html.escape(plain(spec["title"]))), ("<!--@H1-->", md(spec["title"])), ("<!--@LEAD-->", lead),
-        ("<!--@FACTS-->", "".join(f"<li>{x}</li>" for x in pills)), ("<!--@NAV-->", "".join(nav)),
-        ("<!--@FIGURE-->", figure), ("<!--@SECTIONS-->", "\n".join(body)), ("/*@AREA_CSS*/", area_css),
+        ("<!--@NAV-->", "".join(nav)),
+        ("<!--@ABOUT-->", about), ("<!--@SECTIONS-->", "\n".join(body)), ("/*@AREA_CSS*/", area_css),
         ("/*@META*/{}", json.dumps(meta, ensure_ascii=False).replace("</", "<\\/")),
     ):
         if token not in page:
@@ -829,11 +916,11 @@ def init(repo, rng, patch, no_read):
         rng = rng or git.main_branch() + "...HEAD"
         files, _ = collect_git(git, rng, {p: [] for p in no_read})
         source = {"range": rng}
-    spec = {"title": "", "shows": "", "answers": "", **source,
+    spec = {"title": "", "shows": "", "answers": "",
+            "terms": [{"term": "", "means": ""}], **source,
             "areas": [{"key": "todo", "name": "", "subtitle": "", "colour": "blue"}],
-            "diagram": {"file": "flow.svg"},
             "no_read": {p: [] for p in no_read},
-            "rows": [{"area": "todo", "file": p, "kind": lang_of(p), "title": "", "what": "", "points": []} for p in files]}
+            "rows": [{"area": "todo", "file": p, "kind": lang_of(p), "title": "", "context": "", "what": "", "points": []} for p in files]}
     print(json.dumps(spec, indent=2, ensure_ascii=False))
 
 
