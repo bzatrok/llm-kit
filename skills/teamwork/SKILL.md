@@ -136,7 +136,7 @@ No tests in the repo → keep the work on Sonnet, or make a test row first.
 | Luna workers in parallel | **2–4**; 2 when credit is low | 8 in parallel, each reading 100 KB+ files, drained the credit fast. |
 | Local Qwen | One at a time | One ollama on a 48 GB machine; parallel untested. |
 | Subagents inside a worker | Only for parts > ~100 KB; none for rows < ~15 KB | Every extra agent re-reads CLAUDE.md and the sources. |
-| Worker reports | ~100 words, no timing tables | Long reports and relays multiply cost. The lead writes the handover entry from the row notes, so workers add nothing to the log. |
+| Worker reports | ~100 words, no timing tables | Long reports and relays multiply cost. The lead writes the handover entry from the row notes, so workers never write to the log. |
 
 Before a batch, tell the user the plan as `rows × executor` (e.g. "4 rows → 3 Sonnet, 1 DeepSeek").
 Stop chaining new rows after a batch unless the user says go on.
@@ -195,7 +195,7 @@ rules in the user's CLAUDE.md.
 - **Merging**: default is set the row `review` and stop. Never merge a row another session owns.
 - **Scratch**: `/tmp/<project>-scratch/<sid>/`. Nothing from it goes into the repo.
 - **Shared devices** (simulators, ports, DBs): touch only your own. Never `shutdown all` / erase.
-- **Before you stop**: append a dated handover entry. Do not commit it: the log stays untracked (`.git/info/exclude`). Idle session: no entry.
+- **Handover log**: do not write to it. Before you stop, put what the next session must know in the row note. The lead writes the entry.
 - **Deleting files**: `trash <path>`, never `rm`.
 ```
 
@@ -237,8 +237,8 @@ to it, in strict mode: a worker that misreads a brief wastes the whole row. Prov
 > files, which source to work from, priority order.> Before defining any function, grep src/ for it:
 > if another file already defines it, do not copy it. Anything you truly cannot finish gets a
 > `// STUB: <reason>` body, never left missing. Add tests. Full build + test must pass, then set the
-> row review with a one-line note. Do not take other rows. Before you stop, append a dated handover
-> entry and commit it on master.
+> row review with a one-line note. Do not take other rows. Do not write to the handover
+> log: put what the next session must know in the row note.
 
 For a take-over of a half-done row: say the worktree path and branch already exist with WIP commits,
 "continue there, do not recreate it", and how to reclaim (`set <row> open` then claim).
@@ -337,7 +337,7 @@ row in ten (and every row on a critical path) a Sonnet review pass.
 | "too large for one sitting" | Split the unit (~16 KB parts). |
 | 8 parallel Luna workers each reading 100 KB+ files | Burned the OpenAI credit fast. Default to **2–4 parallel**; when credit is low, 2. Say the planned count × model to the user before a batch. |
 | Merge conflict only in a generated file | Send a Luna worker to rebase and regenerate. |
-| Handover log lost entries in the main checkout | Workers raced on the file. Re-append the lost entries from the workers' reports. |
+| Handover log lost entries in the main checkout | Workers wrote to the file at the same time. Only the lead writes to the log. Restore the lost entries from the row notes and the workers' reports. |
 | Shared device shut down repeatedly | Brief every worker to touch only its own simulator/port. |
 | Worker exits with its row still `claimed` | Check `git log master..task/<row>`, reset to `open` with a note, relaunch. |
 
@@ -347,5 +347,6 @@ Per batch: which rows went to which executor, how many workers are alive, what m
 failed and why, and whether credit looks strained. Never claim a row works because its
 worker said so — only after the merge gate passed.
 
-After the last merge of a batch, offer `diff-review` with the range from the commit before the batch
+After the last merge of a batch, write one dated entry in the handover log from the row notes. Commit it
+only when the repo tracks the log. Then offer `diff-review` with the range from the commit before the batch
 to the head. The gate finds what breaks. The user judges if the change is what they wanted.
