@@ -1,0 +1,97 @@
+{
+  "title": "Start the Tasks page on your computer",
+  "result": "The browser shows a task list with one task.",
+  "needs": [
+    "Install Python 3.",
+    "Make sure that no other program uses port 8765."
+  ],
+  "versions": [
+    {
+      "name": "Python",
+      "run": "python3 --version"
+    }
+  ],
+  "steps": [
+    {
+      "title": "Copy the page",
+      "do": "Copy `app.html` into your work folder.",
+      "action": {
+        "type": "run",
+        "cmd": "cp \"$SPEC_DIR/app.html\" . && ls"
+      },
+      "check": {
+        "text": "The list contains `app.html`.",
+        "match": "app\\.html"
+      },
+      "ifnot": "Set `SPEC_DIR` to the folder that holds `app.html`."
+    },
+    {
+      "title": "Start the server",
+      "do": "Start the server. Do not close this terminal.",
+      "action": {
+        "type": "tui",
+        "session": "server",
+        "cmd": "python3 -u -m http.server 8765 --bind 127.0.0.1",
+        "cols": 90,
+        "rows": 8
+      },
+      "check": {
+        "text": "The terminal shows `Serving HTTP`.",
+        "match": "Serving HTTP"
+      },
+      "markers": [
+        {
+          "text": "port \\d+",
+          "label": "The port for step 3"
+        }
+      ],
+      "ifnot": "The message `Address already in use` means that a different program uses port 8765. Stop that program."
+    },
+    {
+      "title": "Add a task",
+      "do": "Open `http://127.0.0.1:8765/app.html`. Type a task. Then press **Add**.",
+      "action": {
+        "type": "web",
+        "url": "http://127.0.0.1:8765/app.html",
+        "width": 900,
+        "height": 460,
+        "actions": [
+          {
+            "fill": "#task",
+            "value": "Water the plants"
+          },
+          {
+            "click": "#add"
+          }
+        ]
+      },
+      "check": {
+        "text": "The list below the field contains the task.",
+        "match": "Water the plants"
+      },
+      "markers": [
+        {
+          "selector": "#task",
+          "label": "Type the task here"
+        },
+        {
+          "selector": "#add",
+          "label": "Press **Add**"
+        },
+        {
+          "selector": "#list li",
+          "label": "The new task"
+        }
+      ],
+      "ifnot": "If the page does not load, start the server again (step 2)."
+    }
+  ],
+  "undo": [
+    {
+      "do": "Press Ctrl+C in the terminal from step 2."
+    },
+    {
+      "do": "Delete `app.html`."
+    }
+  ]
+}

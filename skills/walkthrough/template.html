@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@@TITLE@@</title>
+<script>
+// The theme is set before the first paint: the reader's choice, or else the system setting.
+(function(){var KEY='walkthrough-theme',sys=matchMedia('(prefers-color-scheme:dark)'),root=document.documentElement;
+function saved(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+function set(t){root.dataset.theme=t;}
+function auto(){set(saved()||(sys.matches?'dark':'light'));}
+auto();sys.addEventListener('change',auto);addEventListener('beforeprint',function(){set('light');});addEventListener('afterprint',auto);
+window.flipTheme=function(){var t=root.dataset.theme==='dark'?'light':'dark';set(t);try{localStorage.setItem(KEY,t);}catch(e){}};})();
+</script>
+<style>
+/* Same frame, type sizes and controls as diff-review. The ground is a faint slate so the white tiles stand out. Blue is the interface, green means passed or the correct choice, pink marks things in pictures. */
+:root{color-scheme:light;--bg:#edf0f4;--card:#fff;--ink:#1d1f23;--mute:#5b626d;--line:#d5dbe3;--code:#f7f9fb;--ac:#2f6db4;--on:#fff;--ok:#2c8a3e;--warn:#9a5b12;--warnbg:#fcf0dc;--pin:#c2255c;--go:#23803a}
+:root[data-theme=dark]{color-scheme:dark;--bg:#03151b;--card:#0d2f3a;--ink:#f6f9f6;--mute:#b8c7c8;--line:#356373;--code:#051a21;--ac:#7cc6f5;--on:#03151b;--ok:#b7cd38;--warn:#e8bf57;--warnbg:#3a3118}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+pre,code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}code{font-size:.88em;overflow-wrap:anywhere}
+.wrap{max-width:1500px;margin:0 auto;padding:28px 28px 80px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+.lead{max-width:72ch;margin:0 0 26px;color:var(--mute);font-size:16px}.made{color:var(--mute);font-size:13px;margin:18px 0 0}
+button{font:inherit;font-size:13px;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--mute)}:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+
+#side-open{display:none}
+.wrap{position:relative}h1{padding-right:56px}#theme{position:absolute;right:28px;top:26px;width:38px;height:38px;padding:0;font-size:18px;line-height:1;color:var(--mute)}
+nav{display:none}
+nav a{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.35}
+nav a b{flex:none;width:16px;text-align:right;color:var(--ac)}nav a span{flex:1;overflow-wrap:anywhere}
+nav a:hover{background:color-mix(in srgb,var(--ink) 5%,var(--card))}nav a.cur{background:color-mix(in srgb,var(--ac) 14%,var(--card));font-weight:650}
+
+
+.row,.box{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:clip}.box{padding:16px 18px}
+.row{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);}.row:target{box-shadow:0 0 0 2px var(--ac)}
+h2{margin:0;font-size:18px;line-height:1.35}.box ul,.box ol{margin:8px 0 0;padding-left:18px}.box li{margin:4px 0}.box p{margin:4px 0;color:var(--mute)}
+.say{padding:16px 18px}.hd{display:flex;gap:10px;align-items:center;margin-bottom:10px}.hd h2{font-size:16.5px}.no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-size:14px}
+.do{margin:8px 0}
+.cmd{display:flex;align-items:flex-start;margin:10px 0;background:var(--code);border:1px solid var(--line);border-radius:8px}.cmd pre{flex:1;margin:0;padding:8px 4px 8px 12px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.cp{flex:none;border:0;background:none;color:var(--ac);padding:8px 12px}.cp:hover{text-decoration:underline}
+.marks{list-style:none;margin:12px 0;padding:0}.marks li{display:flex;gap:9px;margin:6px 0}.marks i,.shot i{flex:none;font-style:normal;font-weight:700;font-size:12px;width:22px;height:22px;border-radius:50%;background:var(--pin);color:#fff;display:grid;place-items:center}
+.check{margin:12px 0 4px}.more p{margin:4px 0 0;font-size:14px;color:var(--mute)}.more b{color:var(--ink);font-weight:600}
+.ran{color:var(--ok)}.given{color:var(--ac)}.notrun{color:var(--warn)}.ran,.given,.notrun{font-weight:600;margin-left:4px}
+.see{border-left:1px solid var(--line);background:var(--code);padding:16px 18px}
+.shot{display:block;border:0;background:none;padding:0;cursor:zoom-in;position:sticky;top:16px}.shot>span,#zoom>span{position:relative;display:block}.shot img{display:block;max-width:100%;max-height:72vh;border-radius:8px;box-shadow:0 0 0 1px var(--line)}
+.shot i{position:absolute;transform:translate(-105%,-50%);box-shadow:0 0 0 2px #fff}.shot b{position:absolute;border:2px solid var(--pin);border-radius:5px}
+.marks .pick{font-weight:600}.marks .pick i,.shot i.pick{background:var(--go)}.marks .other{color:var(--mute)}.marks .other i,.shot i.other{background:#6b7280}
+.shot b.pick{border-color:#3fbf5a;background:rgba(63,191,90,.28);box-shadow:0 0 0 3px rgba(63,191,90,.3)}.shot b.other{border:1px dashed #8b93a0}
+.out{margin:0;padding:12px 16px;background:color-mix(in srgb,var(--ac) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 35%,var(--card));border-radius:8px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.term{font-size:13px}.term mark{background:none;color:inherit;outline:2px solid var(--pin);outline-offset:2px;border-radius:3px}
+.cap{margin:0 0 10px;color:var(--mute);font-size:13.5px}.gap{margin:0;border-left:4px solid var(--warn);background:var(--warnbg);border-radius:0 8px 8px 0;padding:10px 14px}
+summary{cursor:pointer;padding:8px 0;width:max-content;font-size:13px;color:var(--mute)}
+textarea{display:block;width:100%;margin-top:8px;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;resize:vertical}
+#zoom{border:0;padding:0;background:none;max-width:98vw;max-height:98vh;overflow:auto;cursor:zoom-out}#zoom .shot{cursor:zoom-out}#zoom img{max-width:97vw;max-height:97vh}dialog::backdrop{background:rgba(0,0,0,.8)}
+#manual{width:min(760px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px}#manual textarea{height:46vh}#manual form{margin-top:10px;text-align:right}
+
+@media (max-width:1179px){.wrap{padding:18px 14px 60px}#theme{right:14px;top:16px}.row{grid-template-columns:1fr}.see{border-left:0;border-top:1px solid var(--line)}.shot{position:static}}
+@media (max-width:600px){.see .shot i{width:15px;height:15px;font-size:9px;box-shadow:0 0 0 1px #fff}}
+@media screen and (min-width:760px){:root{--sw:236px}body{padding-left:var(--sw)}
+nav{display:block;position:fixed;left:0;top:0;bottom:0;width:var(--sw);padding:0 6px 12px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+.top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 6px 8px 8px;background:var(--card)}.top p{margin:0;font-size:13px;font-weight:600;color:var(--ac)}#side-hide{width:38px;height:38px;padding:0;font-size:17px;line-height:1;color:var(--mute)}
+#toc{list-style:none;margin:0;padding:0}
+.noside{padding-left:52px}.noside nav{display:none}.noside #side-open{display:block;position:fixed;left:12px;top:12px;z-index:6;width:38px;height:38px;padding:0;font-size:17px;line-height:1}}
+@media screen and (min-width:1180px){:root{--sw:288px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{padding-left:0}nav,#side-open,#theme,.cp{display:none!important}.row{break-inside:avoid}.shot{position:static}}
+</style></head><body><div class="wrap">
+<h1>@@TITLE@@</h1><button type="button" id="theme" aria-label="Switch between light and dark" title="Switch between light and dark">◐</button><p class="lead">@@RESULT@@</p>
+<button type="button" id="side-open" aria-label="Show the sidebar" title="Show the sidebar">»</button>
+<nav aria-label="Steps"><div class="top"><p>Steps</p><button type="button" id="side-hide" aria-label="Hide the sidebar" title="Hide the sidebar">«</button></div><ol id="toc">@@TOC@@</ol></nav>
+<main class="sheet">@@NEEDS@@
+@@STEPS@@
+@@UNDO@@</main>
+<p class="made">@@FACTS@@</p>
+</div>
+<dialog id="zoom" aria-label="Screenshot, enlarged"></dialog>
+<dialog id="manual"><p>The browser blocked the copy. Select this text. Then copy it.</p><textarea readonly></textarea><form method="dialog"><button>Close</button></form></dialog>
+<script>
+(function(){'use strict';
+var SIDE='walkthrough-sidebar',links=[].slice.call(document.querySelectorAll('#toc a'));
+function copy(text,btn){var was=btn.textContent;function ok(){btn.textContent='Copied';setTimeout(function(){btn.textContent=was;},1500);}
+function no(){var d=document.getElementById('manual'),t=d.querySelector('textarea');t.value=text;d.showModal();t.select();}
+if(navigator.clipboard)navigator.clipboard.writeText(text).then(ok,no);else no();}
+document.addEventListener('click',function(e){var z=document.getElementById('zoom'),c=e.target.closest('.cp'),s=e.target.closest('.shot');
+if(c)return copy(c.dataset.copy,c);if(e.target.closest('#zoom'))return z.close();if(s){z.replaceChildren(s.cloneNode(true));z.showModal();}});
+function side(hide,by){document.body.classList.toggle('noside',hide);if(by){document.getElementById(hide?'side-open':'side-hide').focus();try{localStorage.setItem(SIDE,hide?'hidden':'shown');}catch(e){}}}
+document.getElementById('theme').addEventListener('click',window.flipTheme);
+document.getElementById('side-hide').addEventListener('click',function(){side(true,true);});
+document.getElementById('side-open').addEventListener('click',function(){side(false,true);});
+try{side(localStorage.getItem(SIDE)==='hidden');}catch(e){}
+function here(){var cur=0;links.forEach(function(a,i){if(document.getElementById(a.hash.slice(1)).getBoundingClientRect().top<innerHeight*.35)cur=i;});
+if(innerHeight+scrollY>=document.body.scrollHeight-4&&scrollY>0)cur=links.length-1;links.forEach(function(a,i){a.classList.toggle('cur',i===cur);});}
+addEventListener('scroll',here,{passive:true});here();
+})();
+</script></body></html>

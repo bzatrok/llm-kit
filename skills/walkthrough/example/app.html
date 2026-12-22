@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tasks</title>
+<style>body{font:18px/1.5 sans-serif;margin:60px auto;max-width:640px}input,button{font:inherit;padding:8px 12px}</style>
+<h1>Tasks</h1><p>Signed in as demo@example.com</p><input id="task" aria-label="New task"> <button id="add">Add</button><ul id="list"></ul>
+<script>document.getElementById('add').onclick=()=>{const l=document.createElement('li'),t=document.getElementById('task');l.textContent=t.value;document.getElementById('list').append(l);t.value='';}</script></html>
