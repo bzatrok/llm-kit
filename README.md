@@ -28,6 +28,7 @@ Skills, mods and plugins for [Claude Code](https://claude.com/claude-code), one 
 | `visual-process` | One HTML process diagram per procedure, lifecycle or attack chain: steps and decisions laid out by ELK, inputs and outputs as chips beside each step, a state rail for the subject, named paths that play end to end with the view following |
 | `decision-page` | One HTML page per round of decisions: a card per decision with labelled pictures, tap options with the suggested pick marked, a note field, and one copied line of answers to paste back; also a catalog grid to comment on |
 | `diff-review` | One HTML page per git diff for review: one row per diff block that says what the code did up to now, why it changes and what changes, word meanings on hover, comments on a code line or a block, and one "Copy all feedback" text that the reader pastes back to the agent |
+| `walkthrough` | One HTML page per how-to: every step is run and recorded, with the real screenshot or output, numbered markers, a check and a fix for the likely failure; private details are masked in the image, and steps that nobody ran are marked |
 | `marktplaats` | Sell-and-check-up workflow for Marktplaats via the Chrome extension; every outgoing message is approval-gated |
 | `stackoverflow` | Practice pre-LLM problem solving: a simulated search results page of Q&A threads that are each a little off from your case, rendered as one local HTML page from JSON, so you find the pattern yourself |
 
