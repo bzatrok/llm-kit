@@ -4,7 +4,7 @@ import json
 import pathlib
 import re
 
-TOP = {"title", "mode", "result", "needs", "versions", "mask", "env", "steps", "undo"}
+TOP = {"title", "finding", "result", "needs", "versions", "mask", "env", "steps", "undo"}
 STEP = {"title", "do", "why", "see", "check", "ifnot", "action", "markers", "manual"}
 ACTION = {
     "run": {"type", "cmd", "timeout"},
@@ -13,6 +13,9 @@ ACTION = {
     "web": {"type", "session", "url", "actions", "width", "height", "mask_selectors"},
 }
 CHECK = {"text", "match", "exit"}
+FINDING = ("severity", "software", "affected", "tested", "scope", "impact", "fix")  # all required
+FINDING_LISTS = ("ids", "conditions", "refs")  # optional, as are rated_by and fixed
+SEVERITY = ("Critical", "High", "Medium", "Low", "Info")
 
 
 class Problems(Exception):
@@ -39,8 +42,25 @@ def load(path):
     for k in ("title", "result", "steps"):
         if not spec.get(k):
             bad.append(f"spec: {k} is empty")
-    if spec.get("mode", "howto") != "howto":
-        bad.append("spec: only mode \"howto\" is built")
+    if "finding" in spec:
+        f = spec["finding"]
+        if not isinstance(f, dict):
+            bad.append("finding: must be an object")
+        else:
+            keys("finding", f, {*FINDING, *FINDING_LISTS, "rated_by", "fixed"})
+            for k in FINDING:
+                if not isinstance(f.get(k), str) or not f[k].strip():
+                    bad.append(f"finding: {k} is empty")
+            if f.get("severity") and f["severity"] not in SEVERITY:
+                bad.append(f"finding: severity must be one of {', '.join(SEVERITY)}")
+            for k in ("rated_by", "fixed"):
+                if k in f and (not isinstance(f[k], str) or not f[k].strip()):
+                    bad.append(f"finding: {k} is empty")
+            for k in FINDING_LISTS:
+                if not isinstance(f.get(k, []), list) or not all(isinstance(x, str) and x.strip() for x in f.get(k, [])):
+                    bad.append(f"finding: {k} must be a list of texts")
+            if not all(re.fullmatch(r"https?://\S+", str(u)) for u in f.get("refs") or []):
+                bad.append("finding: refs must be a list of http(s) addresses")
     for m in spec.get("mask", []):
         regex("mask", m)
     sessions = set()

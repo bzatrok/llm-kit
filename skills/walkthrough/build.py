@@ -42,6 +42,27 @@ def excerpt(text, match):
     return f'<pre class="out term">{body}</pre>', len(shown) < len(lines)
 
 
+def finding(f):
+    def badge(label, value, tone=""):
+        return f'<li class="{tone}"><span>{label}</span>{html.escape(value)}</li>'
+
+    sev = f["severity"]
+    rated = f'<span class="rated">Rated by {html.escape(f["rated_by"])}</span>' if f.get("rated_by") else ""
+    badges = [badge("Software", f["software"]), badge("Affected", f["affected"], "bad"), badge("Tested", f["tested"])]
+    badges.append(badge("Fixed in", f["fixed"], "good") if f.get("fixed") else badge("Fixed in", "no fixed version", "bad"))
+    badges += [badge(*x.split("-", 1)) if re.match(r"(CVE|CWE)-", x) else badge("ID", x) for x in f.get("ids", [])]
+    parts = [("Impact", f'<p>{rich(f["impact"])}</p>')]
+    if f.get("conditions"):
+        parts.append(("Conditions", "<ul>" + "".join(f"<li>{rich(x)}</li>" for x in f["conditions"]) + "</ul>"))
+    parts += [("Fix", f'<p>{rich(f["fix"])}</p>'), ("Scope", f'<p>{rich(f["scope"])}</p>')]
+    if f.get("refs"):
+        links = (html.escape(u, quote=True) for u in f["refs"])
+        parts.append(("References", "".join(f'<p><a href="{u}" target="_blank" rel="noopener noreferrer">{u}</a></p>' for u in links)))
+    rows = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in parts)
+    return (f'<div class="box finding"><div class="fh"><h2>Finding</h2><b class="sev {sev.lower()}">{sev} severity</b>{rated}</div>'
+            f'<ul class="badges">{"".join(badges)}</ul><dl>{rows}</dl></div>')
+
+
 def build(spec_path, out):
     spec = S.load(spec_path)
     base = pathlib.Path(spec_path).resolve().parent
@@ -125,6 +146,7 @@ def build(spec_path, out):
     fill = {
         "TITLE": html.escape(spec["title"]), "RESULT": rich(spec["result"]),
         "FACTS": html.escape(" ".join(facts)),
+        "FINDING": finding(spec["finding"]) if "finding" in spec else "",
         "NEEDS": f'<div class="box needs"><h2>Prerequisites</h2><ul>{needs}</ul></div>' if needs else "",
         "STEPS": "\n".join(rows),
         "UNDO": f'<div class="box undo"><h2>Undo</h2><p>Nobody did these steps for this guide.</p><ol>{undo}</ol></div>' if undo else "",
