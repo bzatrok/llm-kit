@@ -1,6 +1,6 @@
 ---
 name: explain
-description: Visualize anything as a single HTML file without choosing the format yourself. Picks the right visual-* skill (visual-explain, visual-explain-3d, visual-map, visual-process, visual-render) from what the subject is, offers two options when two fit, and obeys an explicit format request. Use when the user says /explain, "explain this visually", "visualize this", "show me how X works", "draw this", "make a diagram/explainer/map of X", or names any concept, flow, process, system or codebase they want to see rather than read about.
+description: 'Turn any subject into one HTML page without choosing the format yourself: picks the visual-* skill that fits, or offers two when two fit. Use when the user says /explain, "explain this visually", "visualize this", "show me how X works", "draw this", "make a diagram of X", or names a concept, flow, process, system or codebase they want to see rather than read about. Not for a git diff, use diff-review.'
 ---
 
 # explain
@@ -51,6 +51,7 @@ Signals that tip toward `visual-explain-3d` over `visual-explain`: the explanati
 - One clear fit: say in one line which skill and why, then invoke it. Do not ask about the format.
 - Two fit about equally (common pairs: `visual-map` vs `visual-render` for a real system, `visual-map` vs `visual-process` for a pipeline that is both parts and steps, `visual-explain` vs `visual-explain-3d` for a mechanism): ask with AskUserQuestion, two options, the recommended one first, one sentence each on what the reader gets. Then invoke the pick.
 - Nothing fits (the subject is data, not a mechanism or system): say so and suggest `dataviz` or a plain written answer instead.
+- The subject is a git diff, a branch or a PR that the user wants to check and comment on: invoke `diff-review`. It is a review page, not one of the five formats.
 
 ## 4. Hand off
 

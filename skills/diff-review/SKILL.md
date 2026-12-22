@@ -1,6 +1,6 @@
 ---
 name: diff-review
-description: Show a git diff as one self-contained HTML page for review - one row per diff block with a short explanation beside the code and a stable id on each block. The reader presses a code line to comment on it, presses "Copy all feedback" and pastes one text back to the agent, which maps each id to its file and acts on it. Use when the user says /diff-review, "show me the diff", "explain the diff", "review the diff", "walk me through this branch/PR", "what did we change" and wants a page, or pastes a "# Diff review feedback" text.
+description: 'Show a git diff as one HTML review page: a short explanation beside each diff block, comments on any code line, and one feedback text to paste back to the agent. Use when the user says /diff-review, "show me the diff", "explain the diff", "review the diff", "walk me through this branch/PR", "what did we change" and wants a page, or pastes a text that starts with "# Diff review feedback".'
 ---
 
 # diff-review

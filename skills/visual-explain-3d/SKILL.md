@@ -1,6 +1,6 @@
 ---
 name: visual-explain-3d
-description: Build a single-file 3D explainer on one continuous timeline, with shader effects, light, particles and camera moves, for concepts that are not a physical machine (optics, relativity, fields, orbits, waves, time). The reader steps through it with Next/Back and a scrubber in a player that fits one screen, readable first; scroll-driven scrollytelling is an option. Use when the user says /visual-explain-3d, "scrubbable 3D", "3D explainer with effects", "scroll-scrubbed animation", or wants /visual-explain with continuous 3D motion.
+description: 'Build a 3D HTML explainer on one continuous timeline, with light, particles and camera moves, that the reader steps through with Next/Back and a scrubber. For concepts that are not a physical machine (optics, relativity, fields, orbits, waves, time). Use when the user says /visual-explain-3d, "scrubbable 3D", "3D explainer with effects", "scroll-scrubbed animation", or wants /visual-explain with continuous 3D motion.'
 ---
 
 # visual-explain-3d

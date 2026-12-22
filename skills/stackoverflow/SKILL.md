@@ -1,6 +1,6 @@
 ---
 name: stackoverflow
-description: Practice pre-LLM problem solving. Instead of answering a coding problem directly, simulate a search results page of Stack Overflow-style threads that are each a little off from the user's case (another language, another situation, an outdated or wrong answer, a closed duplicate), so the user has to see the pattern and solve it themselves. Opens as a local HTML page. Use when the user says /stackoverflow, "stack overflow mode", "stackunderflow", "don't give me the answer", "let me figure it out", or wants to practice debugging without AI answers.
+description: 'Practice solving a coding problem without an AI answer: opens a local HTML page of simulated Stack Overflow threads that are each a little off from the user''s case, so the user finds the pattern. Use when the user says /stackoverflow, "stack overflow mode", "stackunderflow", "don''t give me the answer", "let me figure it out", or wants to practice debugging without AI answers.'
 ---
 
 # stackoverflow

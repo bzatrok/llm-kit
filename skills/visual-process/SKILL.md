@@ -1,6 +1,6 @@
 ---
 name: visual-process
-description: Build a single-file process diagram (a runbook, an incident or patch procedure, an attack or privilege-escalation chain, an approval flow, an order or job lifecycle, a CI/CD pipeline as steps) with auto-laid-out steps and decisions, the inputs and outputs of each step, a state rail that shows what state the subject is in, and named paths that play end to end. Same look and controls as visual-map. Use when the user says /visual-process, "map this process", "diagram the procedure", "flowchart", "runbook as a diagram", "show the steps and states", "what goes in and out of each step", "how does this exploit work", "attack chain", "kill chain", or wants to see how a piece of work moves through steps and decisions rather than how the parts of a system connect.
+description: 'Build an HTML diagram of a procedure (runbook, incident or patch procedure, attack chain, approval flow, order or job lifecycle, CI/CD steps): steps, decisions, inputs, outputs and the state of the subject. Use when the user says /visual-process, "map this process", "diagram the procedure", "flowchart", "runbook as a diagram", "show the steps and states", "how does this exploit work", "attack chain", "kill chain". Not for how parts connect, use visual-map. Not for a guide with screenshots, use walkthrough.'
 ---
 
 # visual-process

@@ -1,6 +1,6 @@
 ---
 name: research
-description: Research a real-life decision — a boiler inspection, an energy contract, an insurance switch, an appliance purchase, a car, a trip — against evidence that is captured, committed and re-checkable, and end in a published HTML report showing the options worth pursuing, what each really costs, and where each one bites. Use when the user asks to research, compare, price, shortlist or decide something outside code, when they ask what they should pick or what something should cost, when they drop quotes, PDFs or call results into a research folder, or when they invoke it bare to see which of their open topics have gone stale.
+description: 'Research a real-life decision (an energy contract, an insurance, an appliance, a car, a trip, a home repair) against captured evidence, and end in an HTML report with the options, their real costs and their catches. Use when the user asks to research, compare, price, shortlist or decide something outside code, asks what to pick or what something should cost, drops quotes, PDFs or call results into a research folder, or invokes it bare to see which open topics have gone stale.'
 ---
 
 # research
