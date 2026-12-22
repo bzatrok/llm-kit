@@ -76,7 +76,8 @@ Real geography (a grid, a route, a region): read `maps.md` in this folder before
 
 ## Prose
 
-- All text follows the structural rules of ASD-STE100 (the `asd-ste100` skill): present tense, active voice, one instruction per sentence, no semicolons, no phrasal verbs, 20 words or fewer. Lead with the fact. One name per thing for the whole page. Verify: extract the visible text and run `scripts/ste-lint.py` from that skill. Hard violations fail the build.
+- Apply the `asd-ste100` skill to all text, in its STE-flavored mode: an explainer is text the reader learns from. Read that skill before you write, including its `examples/before-after.md`. Do not work from a summary of it. The rules people forget: keep the subject, the verb and the article (no fragments, also not in bold lead-ins). Join linked facts with because, so or which. Use 25 words or fewer for descriptions. Lead with the fact. Use one name per thing for the whole page.
+- Extract the visible text and run `scripts/ste-lint.py` from that skill. Hard violations fail the build. The script does not find fragments, so the fresh-eyes reviewer reads the skill itself and checks the prose for them.
 - Introduce every domain word before the sentence that uses it. The glossary `<details>` holds every domain word of the page, one line each.
 - The header is one line: the title and a subtitle of 12 words or fewer. Everything else goes into step 1 or the assumptions block.
 - Each step ends with a `<details>` of 3–5 questions a learner is likely to ask at that step, each with a short answer. Write them from the predict step and from what the step leaves open.
