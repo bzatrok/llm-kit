@@ -123,7 +123,10 @@ Options body and interactivity live there. Choose the report type from
 `references/report-types.md` and state it. Style is `references/house-style.css` (v2), pasted
 whole into one `<style>` block.
 
-Write in the language of the sources, per `references/language.md`.
+Write in the language of the sources, per `references/language.md`. Apply the `asd-ste100` skill to all English text that
+you write, in strict mode, and run its `scripts/ste-lint.py` on the visible text. For another language,
+keep its sentence rules (short, active, one fact per sentence) and do not run the linter. Never
+rewrite a quote from a source.
 
 A toolbox, not a shopping list: use only the components the data supports.
 

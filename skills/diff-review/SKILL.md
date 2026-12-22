@@ -88,7 +88,7 @@ One row per file. Every file of the diff is in exactly one row.
 - **Assume the reader does not know the language or the tools.** Say what Lua, decK or a pod is the first time a block needs it, in the text or as a term. Say what each setting in the shown lines does, not only the changed value.
 - **Test each block alone.** A reader can arrive from a link, without the blocks before it. Read `context` and `what` as someone who knows programming but not this system. If a sentence needs knowledge that is not on the page, rewrite it.
 - **Do not restate the code.** "Sets `replicas` to 1" restates. "One pod only: two pods would write the same key at the same time" explains.
-- Short plain sentences: present tense, active voice, one fact per sentence, 20 words or fewer. One name per thing for the whole page. These are the **Prose** rules of `visual-explain`, including ASD-STE100.
+- Short plain sentences: present tense, active voice, one fact per sentence, 20 words or fewer. One name per thing for the whole page. Apply the `asd-ste100` skill to all text in the spec, in strict mode, and run its `scripts/ste-lint.py` on the text of the built page, without the code.
 - Put names from the code in backticks. `**bold**` marks a warning word. Other markup is shown as text.
 - Say what is not done: a setting that is off, a function that nothing calls yet, a file that only one environment has.
 - No praise, no "simply", no "just". No ticket history: the page shows the change, not how you made it.

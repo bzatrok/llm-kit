@@ -225,7 +225,8 @@ S=<scratchpad>; n=5; row=U-foo
 
 ## The brief
 
-Self-contained, one paragraph, every lead decision up front — the worker cannot ask. Proven shape:
+Self-contained, one paragraph, every lead decision up front — the worker cannot ask. Apply the `asd-ste100` skill
+to it, in strict mode: a worker that misreads a brief wastes the whole row. Proven shape:
 
 > You are session opencode-$n. Read AGENTS.md first and follow CLAUDE.md exactly. Claim row $row:
 > `<claim cmd> --session opencode-$n`, create its worktree as CLAUDE.md shows. <What to write, which
