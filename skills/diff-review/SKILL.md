@@ -79,6 +79,7 @@ One row per file. Every file of the diff is in exactly one row.
 #### Writing rules for `title`, `context`, `what` and `points`
 
 - The page title names the change in plain words ("PR 12: a rate limit for the Notes API"), and `shows` is at most two short sentences.
+- `pr`: when the diff belongs to a PR or merge request, put its address here. The page then links to it under the title, and each file path opens that file in the PR (GitHub, GitLab, Bitbucket Data Center; on another host only the link under the title). Look for the PR of the branch first (`gh pr view`, or the API of the host). Never guess the address.
 - `title`: what the block does, in plain words, 2 to 6 words and at most 30 characters, so that it fits on one line in the block list on the left. Say the job, not the name of the function or the file: "Count requests per client", not "TokenBucket: one bucket per client". The code and the path show the names. Two titles in one area must not be the same.
 - `before`: for a block that changes something that exists, shown first under **Up to now**. Name the setting, function or resource, say in plain words what it controls, and give its value or behaviour today. The reader sees a name like `RATE_LIMIT_BYPASS_KEY` and must learn what it does from this text. The build warns when a block of an existing file has none. Leave it out for new files.
 - `context`: 1 to 3 short sentences, shown first under **Why**. Say which problem or need makes this block necessary, and explain the mechanism that the reader must know. Do not name the change yet. "One client can send so many requests that the others wait" is context. "Adds the `rate_limit` middleware" is not. The build warns about each open block without it. Give small blocks one sentence.
@@ -131,6 +132,7 @@ Report: the path, the range, the number of files and blocks, each file in `no_re
 {
   "title": "Notes API rate limit: the diff, block by block",
   "shows": "...", "answers": "...",
+  "pr": "https://github.com/acme/notes-api/pull/12", // leave out when there is no PR
   "terms": [{"term": "Bucket", "means": "..."}],
   "range": "main...HEAD",                    // or "worktree"; leave out for <main>...HEAD
   "patch": "change.diff",                    // in place of a git range; then range, branch, head, repo_name are labels
@@ -170,6 +172,7 @@ The page keeps feedback in the browser (`localStorage`), so a reload does not lo
 - Press a code line to comment on it. An empty comment closes by itself. **Delete** removes it.
 - **Comment on this part** is a button under the explanation of each block. It opens the comment field of that block.
 - The block list on the left shows the number of comments per block. The « button hides it and » brings it back. On a window narrower than 760 px there is no list, only a bar at the top with the copy button.
+- The page starts in the light or dark theme of the system. The ◐ button at the top right switches it, and the browser keeps that choice for every diff-review page.
 
 **Copy all feedback** copies one text. The button is in the sidebar and at the end of the page. **Copy** with an id copies that block only. **Clear all** asks first.
 

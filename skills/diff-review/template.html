@@ -4,13 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><!--@TITLE--></title>
+<script>
+// The theme is set before the first paint: the reader's choice, or else the system setting.
+(function () {
+  var sys = matchMedia('(prefers-color-scheme:dark)'), root = document.documentElement;
+  function saved() { try { return localStorage.getItem('diff-review-theme'); } catch (e) { return null; } }
+  function set(t) { root.dataset.theme = t; }
+  function auto() { set(saved() || (sys.matches ? 'dark' : 'light')); }
+  auto();
+  sys.addEventListener('change', auto);
+  addEventListener('beforeprint', function () { set('light'); });
+  addEventListener('afterprint', auto);
+  window.flipTheme = function () {
+    var t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    set(t);
+    try { localStorage.setItem('diff-review-theme', t); } catch (e) { /* not saved */ }
+  };
+})();
+</script>
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1f23;--mute:#666b75;--line:#dfddd6;--code:#fbfaf7;
+:root{color-scheme:light;--bg:#f6f5f1;--card:#fff;--ink:#1d1f23;--mute:#666b75;--line:#dfddd6;--code:#fbfaf7;
 --add:#e3f4e4;--addm:#2c8a3e;--del:#fde4e1;--delm:#b3392e;--ctx:#8a8f99;--warn:#9a5b12;
 --str:#9a5b12;--kw:#7a3fb0;--num:#1b6fa8;--key:#1f6f5c;--tagink:#fff;--focus:#2f6db4}
-@media (prefers-color-scheme:dark){:root{--bg:#15171a;--card:#1d2024;--ink:#e6e7ea;--mute:#9aa0aa;--line:#31353b;--code:#181a1e;
---add:#17301c;--addm:#63c676;--del:#3a1c1a;--delm:#f0857a;--ctx:#7c828c;--warn:#e0b070;
---str:#e0b070;--kw:#c79bea;--num:#7cc4ee;--key:#74d0b8;--tagink:#111;--focus:#7fb0ea}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#03151b;--card:#0d2f3a;--ink:#f6f9f6;--mute:#b8c7c8;--line:#356373;--code:#051a21;
+--add:#164a30;--addm:#b7cd38;--del:#50292c;--delm:#f7938c;--ctx:#9cb3b7;--warn:#e8bf57;
+--str:#e8bf57;--kw:#bbbffa;--num:#7cc6f5;--key:#62d4c7;--tagink:#03151b;--focus:#7cc6f5}
 /*@AREA_CSS*/
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
@@ -18,9 +36,11 @@ code,pre,.path,.stat,.kind,.bid{font-family:"SF Mono",ui-monospace,Menlo,Consola
 code{font-size:.88em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:.08em .32em;border-radius:4px}
 .wrap{max-width:1500px;margin:0 auto;padding:28px 28px 80px}
 h1{font-size:28px;line-height:1.2;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
-.lead{max-width:72ch;margin:0;color:var(--mute);font-size:16px}.lead b{color:var(--ink)}
+.lead{max-width:72ch;margin:0;color:var(--mute);font-size:16px}.lead b{color:var(--ink)}.pr{white-space:nowrap;font-weight:600;color:var(--focus)}.path a{color:inherit;text-decoration:none}.path a:hover{text-decoration:underline}
 .about{margin:18px 0 0;color:var(--mute);font-size:13px}.about summary{padding:4px 0;border:0!important}.about p{margin:4px 0}
 #side-hide,#side-open{display:none}
+.wrap{position:relative}h1{padding-right:56px}
+#theme{position:absolute;right:28px;top:26px;width:38px;height:38px;padding:0;font-size:18px;line-height:1;color:var(--mute)}
 .hint{margin:0;font-size:12.5px;line-height:1.45;color:var(--mute);flex:1;order:-3}
 #clear-all:disabled{display:none}
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);
@@ -120,7 +140,7 @@ dialog textarea{width:100%;height:46vh;font:12.5px/1.5 "SF Mono",ui-monospace,Me
 border:1px solid var(--line);border-radius:8px;padding:10px}
 dialog form{margin-top:10px;text-align:right}
 #nostore{display:none;border-left:4px solid var(--delm);background:var(--del);padding:8px 14px;border-radius:0 8px 8px 0;font-size:13.5px;margin:0 0 16px}
-@media (max-width:1179px){html{scroll-padding-top:80px}.row{grid-template-columns:1fr}.diff{border-left:0;border-top:1px solid var(--line)}.wrap{padding:18px 14px 60px}
+@media (max-width:1179px){html{scroll-padding-top:80px}.row{grid-template-columns:1fr}.diff{border-left:0;border-top:1px solid var(--line)}.wrap{padding:18px 14px 60px}#theme{right:14px;top:16px}
 nav{margin:0 -14px 20px;padding:10px 14px}
 .sm>summary{grid-template-columns:auto minmax(0,1fr) auto auto 12px;gap:8px;padding:12px 14px}.sm .gist{display:none}
 .sm>summary>em{grid-column:3}.sm>summary>i{grid-column:4}.sm>summary:after{grid-column:5}
@@ -142,12 +162,13 @@ nav a:hover{background:color-mix(in srgb,var(--ink) 5%,var(--card))}
 nav .blocks a.cur{background:color-mix(in srgb,var(--ac) 14%,var(--card));font-weight:650}nav .blocks .more{color:var(--mute);font-size:12.5px}}
 @media screen and (min-width:1180px){:root{--sw:288px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#toast{transition:none}}
-@media print{.clip .code{max-height:none}.clip:after,.more-code{display:none}nav,.fb button,.cm,.end,#toast{display:none}details>*{display:block}}
+@media print{.clip .code{max-height:none}.clip:after,.more-code{display:none}nav,.fb button,.cm,.end,#theme,#toast{display:none}details>*{display:block}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1><!--@H1--></h1>
+<button type="button" id="theme" aria-label="Switch between light and dark" title="Switch between light and dark">◐</button>
 <!--@LEAD-->
 <p id="nostore">This browser does not let the page save feedback. Copy your feedback before you close or reload the page.</p>
 <button type="button" id="side-open" aria-label="Show the sidebar" title="Show the sidebar">»</button>
@@ -399,6 +420,8 @@ nav .blocks a.cur{background:color-mix(in srgb,var(--ac) 14%,var(--card));font-w
   window.addEventListener('hashchange', openTarget);
   openTarget();
 
+  document.getElementById('theme').addEventListener('click', window.flipTheme);
+
   // The sidebar can be hidden. The choice holds for every diff-review page in this browser.
   function side(hide, by) {
     document.body.classList.toggle('noside', hide);
@@ -481,6 +504,7 @@ nav .blocks a.cur{background:color-mix(in srgb,var(--ac) 14%,var(--card));font-w
     if (m.repo) lines.push('- Repo: ' + m.repo);
     if (m.branch) lines.push('- Branch: ' + m.branch + (m.head ? ' at ' + m.head : ''));
     if (m.range) lines.push('- Range: ' + m.range);
+    if (m.pr) lines.push('- PR: ' + m.pr);
     if (m.spec) lines.push('- Spec: ' + m.spec);
     lines.push('- Blocks with feedback: ' + n + ' of ' + m.blocks.length);
     return lines.join('\n') + '\n';

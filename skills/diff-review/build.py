@@ -21,6 +21,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import urllib.parse
 
 CLIP_OVER = 22  # an open block with more shown lines than this starts folded; the template sets the visible height
 TEMPLATE = pathlib.Path(__file__).with_name("template.html")
@@ -30,13 +31,13 @@ PALETTE = {
     "purple": ("#7a5ca8", "#b79be0"), "amber": ("#946312", "#e0b070"), "green": ("#3d7f2f", "#8fd07a"),
     "pink": ("#b03f7a", "#ea8fbf"), "slate": ("#56606e", "#a3adba"),
 }
-SPEC_KEYS = {"title", "shows", "terms", "answers", "id", "range", "patch", "repo_name", "branch", "head", "facts",
+SPEC_KEYS = {"title", "shows", "pr", "terms", "answers", "id", "range", "patch", "repo_name", "branch", "head", "facts",
              "strip_comments", "line_numbers", "areas", "no_read", "rows"}
 AREA_KEYS = {"key", "name", "subtitle", "colour", "prefix"}
 ROW_KEYS = {"area", "file", "files", "kind", "title", "before", "context", "what", "points", "collapsed", "hide_code", "extra",
             "blocks", "strip_comments", "small"}
 BLOCK_KEYS = {"start", "title", "before", "context", "what", "points", "extra", "collapsed", "small"}
-RESERVED = {"tip", "general", "count", "toast", "manual", "nostore", "side-hide", "side-open"}
+RESERVED = {"tip", "general", "count", "toast", "manual", "nostore", "side-hide", "side-open", "theme"}
 
 
 class Problems(Exception):
@@ -457,6 +458,8 @@ def check_spec(spec):
     unknown(spec, SPEC_KEYS, "spec")
     for key in ("title", "shows", "answers"):
         text(spec, key, "spec")
+    if "pr" in spec and not re.match(r"^https?://[^\s\"'<>]+$", str(spec["pr"])):
+        p.append("spec: pr must be the http(s) address of the PR, or be left out")
     areas = spec.get("areas")
     if not isinstance(areas, list) or not areas:
         fail("spec: areas is missing or empty")
@@ -647,6 +650,32 @@ def say_html(before, context, what, points):
     return f"{now}{why}<h4>{'What changes' if before else 'What this does'}</h4><p>{md(what)}</p>{notes}"
 
 
+def pr_name(url):
+    """The number is the last part of the address that is only digits."""
+    n = re.findall(r"/(\d+)(?=/|$)", url)
+    return f"PR {n[-1]}" if n else "the PR"
+
+
+def pr_file(url, path):
+    """The address of one file in the PR, for the hosts that have one. None for another host."""
+    url = url.rstrip("/")
+    if re.search(r"/projects/[^/]+/repos/[^/]+/pull-requests/\d+$", url):   # Bitbucket Data Center
+        return f"{url}/diff#{urllib.parse.quote(path)}"
+    if re.search(r"/pull/\d+$", url):                                      # GitHub
+        return f"{url}/files#diff-{hashlib.sha256(path.encode()).hexdigest()}"
+    if re.search(r"/-/merge_requests/\d+$", url):                          # GitLab
+        return f"{url}/diffs#{hashlib.sha1(path.encode()).hexdigest()}"
+    return None
+
+
+def path_link(path, pr):
+    to = pr and pr_file(pr, path)
+    if not to:
+        return path_html(path)
+    return (f'<a href="{html.escape(to)}" target="_blank" rel="noopener" title="Open this file in {pr_name(pr)}">'
+            f'{path_html(path)}</a>')
+
+
 def path_html(path):
     """The full path. It can break after a slash, and the file name stands out."""
     folder, slash, name = path.rpartition("/")
@@ -754,7 +783,7 @@ def build(spec_path, out_path, repo):
 
     def add(area, bid, kind, title, before, context, what, points, stat, path, body, extra, lines, has_code=True, small=False,
             name=None, size="", change=""):
-        out = block_html(mark, area, bid, kind, title, before, context, what, points, stat, path, name or path_html(path), body, extra,
+        out = block_html(mark, area, bid, kind, title, before, context, what, points, stat, path, name or path_link(path, spec.get("pr")), body, extra,
                          has_code, small, size, change)
         (smalls if small else sections)[area["key"]].append(out)
         if not small and not context:
@@ -861,7 +890,7 @@ def build(spec_path, out_path, repo):
                     for a in spec["areas"])
     dark = "".join(f"--a-{a['key']}:{(PALETTE.get(a['colour']) if isinstance(a['colour'], str) else (a['colour']['light'], a['colour']['dark']))[1]};"
                    for a in spec["areas"])
-    area_css = f":root{{{light}}}\n@media (prefers-color-scheme:dark){{:root{{{dark}}}}}"
+    area_css = f":root{{{light}}}\n:root[data-theme=dark]{{{dark}}}"
 
     line = []
     if facts.get("branch"):
@@ -885,9 +914,11 @@ def build(spec_path, out_path, repo):
         print("warning: open blocks with no context: " + ", ".join(bare), file=sys.stderr)
     page_id = spec.get("id") or "/".join(x for x in (facts.get("repo"), facts.get("branch"), spec_path.parent.name) if x)
     meta = {"pageId": page_id, "title": plain(spec["title"]), "repo": facts.get("repo", ""), "branch": facts.get("branch", ""),
-            "head": facts.get("head", ""), "range": facts.get("range", ""), "spec": str(spec_path),
+            "head": facts.get("head", ""), "range": facts.get("range", ""), "pr": spec.get("pr", ""), "spec": str(spec_path),
             "built": datetime.date.today().isoformat(), "blocks": meta_blocks}
-    lead = f'<p class="lead">{md(spec["shows"])}</p>'
+    pr = (f' <a class="pr" href="{html.escape(spec["pr"])}" target="_blank" rel="noopener">Open {pr_name(spec["pr"])}</a>'
+          if spec.get("pr") else "")
+    lead = f'<p class="lead">{md(spec["shows"])}{pr}</p>'
     about = (f'<details class="about"><summary>About this page</summary><p><b>Questions it answers:</b> {md(spec["answers"])}</p>'
             f'<p>{" · ".join(line)}</p>{f"<p>{html.escape(tip)}</p>" if tip else ""}</details>')
     page = TEMPLATE.read_text(encoding="utf-8")
