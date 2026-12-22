@@ -11,6 +11,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAX_DESC = 520   # characters; all descriptions are loaded in every session
 MAX_ROW = 170    # characters of the README text
 PRIVATE = re.compile(r"/Users/|bzatrok")
+HOME_DIR = re.compile(r"~/(?:prod|dev)/")   # folders of one machine
+OUTSIDE = {"anatomy", "asd-ste100", "dataviz"}   # skills from other places that ours may name
 OWN_DIRS = ("references/", "templates/", "example/", "scripts/")
 bad = []
 
@@ -59,11 +61,18 @@ for name, path in skills.items():
             bad.append(f"{name}: description has no \"Use when\"")
         for q in re.findall(r'"([^"]+)"', desc):
             phrases.setdefault(q.lower().strip(" ."), []).append(name)
-        for other in re.findall(r"\buse ([a-z]+(?:-[a-z0-9]+)+)\b", desc):
+        named = re.findall(r"\buse ([a-z]+(?:-[a-z0-9]+)+)\b", desc) + re.findall(r"\bNot for [^.]*, use ([a-z0-9-]+)", desc)
+        for other in sorted(set(named)):
             if other not in skills:
                 bad.append(f"{name}: description sends the reader to {other}, which is not in this repo")
 
     for n, line in enumerate(text.splitlines(), 1):
+        for other in re.findall(r"`([a-z][a-z0-9-]+)` skill\b|\b(?:[Ii]nvoke|[Oo]ffer|(?:[Aa]sk|[Ww]rite)[^.`]* with) `([a-z]+-[a-z0-9-]+)`", line):
+            other = other[0] or other[1]
+            if other not in skills and other not in OUTSIDE:
+                bad.append(f"{name}:{n}: names the skill {other}, which is not in this repo")
+        if HOME_DIR.search(line):
+            bad.append(f"{name}:{n}: path that exists on one machine only")
         refs = re.findall(r"`([\w./-]+\.\w+)`", line) + re.findall(r"\]\((\.\.?/[\w./-]+)\)", line)
         for ref in re.findall(r"\]\(\./([\w./-]+)\)", line):
             if ref not in files[name]:
