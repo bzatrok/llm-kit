@@ -33,6 +33,11 @@ nav a:hover{background:color-mix(in srgb,var(--ink) 5%,var(--card))}nav a.cur{ba
 .row,.box{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:clip}.box{padding:16px 18px}
 .row{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);}.row:target{box-shadow:0 0 0 2px var(--ac)}
 h2{margin:0;font-size:18px;line-height:1.35}.box ul,.box ol{margin:8px 0 0;padding-left:18px}.box li{margin:4px 0}.box p{margin:4px 0;color:var(--mute)}
+.finding{padding:0}.fh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:16px 18px 0}.rated{color:var(--mute);font-size:13px}
+.sev{padding:3px 11px;border-radius:99px;font-size:13px;color:#fff;background:#5b626d}.sev.critical{background:#7d1128}.sev.high{background:#c22f2f}.sev.medium{background:#9a5b12}.sev.low{background:#2f6db4}
+.finding .badges{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:12px 18px 16px}.badges li{--t:var(--mute);margin:0;display:flex;align-items:center;border:1px solid color-mix(in srgb,var(--t) 45%,var(--card));border-radius:7px;overflow:hidden;font-size:13px;font-weight:600;padding-right:10px;gap:10px}
+.badges span{padding:3px 9px;font-weight:500;background:color-mix(in srgb,var(--t) 14%,var(--card))}.badges .bad{--t:#d64545}.badges .good{--t:var(--ok)}
+.finding dl{margin:0}.finding dl>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 18px;margin:0 18px;padding:12px 0;border-top:1px solid var(--line)}.finding dt{font-weight:600}.finding dd{margin:0;max-width:85ch;overflow-wrap:anywhere}.finding dd p{margin:0;color:inherit}.finding dd ul{margin:0}.finding a{color:var(--ac)}
 .say{padding:16px 18px}.hd{display:flex;gap:10px;align-items:center;margin-bottom:10px}.hd h2{font-size:16.5px}.no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-size:14px}
 .do{margin:8px 0}
 .cmd{display:flex;align-items:flex-start;margin:10px 0;background:var(--code);border:1px solid var(--line);border-radius:8px}.cmd pre{flex:1;margin:0;padding:8px 4px 8px 12px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -53,7 +58,7 @@ textarea{display:block;width:100%;margin-top:8px;font:14px/1.45 -apple-system,Bl
 #manual{width:min(760px,92vw);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px}#manual textarea{height:46vh}#manual form{margin-top:10px;text-align:right}
 
 @media (max-width:1179px){.wrap{padding:18px 14px 60px}#theme{right:14px;top:16px}.row{grid-template-columns:1fr}.see{border-left:0;border-top:1px solid var(--line)}.shot{position:static}}
-@media (max-width:600px){.see .shot i{width:15px;height:15px;font-size:9px;box-shadow:0 0 0 1px #fff}}
+@media (max-width:600px){.finding dl>div{grid-template-columns:1fr}.see .shot i{width:15px;height:15px;font-size:9px;box-shadow:0 0 0 1px #fff}}
 @media screen and (min-width:760px){:root{--sw:236px}body{padding-left:var(--sw)}
 nav{display:block;position:fixed;left:0;top:0;bottom:0;width:var(--sw);padding:0 6px 12px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 .top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:12px 6px 8px 8px;background:var(--card)}.top p{margin:0;font-size:13px;font-weight:600;color:var(--ac)}#side-hide{width:38px;height:38px;padding:0;font-size:17px;line-height:1;color:var(--mute)}
@@ -66,7 +71,8 @@ nav{display:block;position:fixed;left:0;top:0;bottom:0;width:var(--sw);padding:0
 <h1>@@TITLE@@</h1><button type="button" id="theme" aria-label="Switch between light and dark" title="Switch between light and dark">◐</button><p class="lead">@@RESULT@@</p>
 <button type="button" id="side-open" aria-label="Show the sidebar" title="Show the sidebar">»</button>
 <nav aria-label="Steps"><div class="top"><p>Steps</p><button type="button" id="side-hide" aria-label="Hide the sidebar" title="Hide the sidebar">«</button></div><ol id="toc">@@TOC@@</ol></nav>
-<main class="sheet">@@NEEDS@@
+<main class="sheet">@@FINDING@@
+@@NEEDS@@
 @@STEPS@@
 @@UNDO@@</main>
 <p class="made">@@FACTS@@</p>

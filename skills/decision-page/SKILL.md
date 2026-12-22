@@ -23,7 +23,7 @@ Produce ONE HTML page from `template.html` in this folder. The reader scrolls it
 - **Two to four options**, each one line in plain words. Mark exactly one as `<i>Suggested</i>` when you have a recommendation, and say why in the card text, not in the button.
 - **Every picture has a caption and alt text** that say which option it shows and what kind of picture it is: a render of the real thing, a mock, or a drawing. A stretched or faked picture is named as such.
 - **State what you did not check** in the card, in one sentence. A number without a source is left out.
-- **Plain text.** Short sentences, standard labels, no slogans. The page is read once, often on a phone or a tablet.
+- **Plain text.** Apply the `asd-ste100` skill to all visible text, in strict mode, and run its `scripts/ste-lint.py` on the text of the page. Standard labels, no slogans. The page is read once, often on a phone or a tablet.
 - **The note field is always there**, also on a card with options: the best answers arrive as "B, but ...".
 
 ## Layout rules (each one comes from a page that failed)

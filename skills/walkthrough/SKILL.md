@@ -1,6 +1,6 @@
 ---
 name: walkthrough
-description: Make a step-by-step guide with real screenshots, as one HTML page, by running every step and recording what happened. Use when the user says /walkthrough, "screenshot guide", "step-by-step guide", "document how to install X", or wants a how-to that someone else can follow and check. Not for how a procedure works as a diagram, use visual-process. Not for reviewing a change, use diff-review.
+description: Make a step-by-step guide with real screenshots, as one HTML page, by running every step and recording what happened. Use when the user says /walkthrough, "screenshot guide", "step-by-step guide", "document how to install X", or wants a how-to that someone else can follow and check. Also writes up a vulnerability as a pentest finding with proof: "write up this finding", "reproduce this CVE", "proof of concept for the report". Not for how a procedure works as a diagram, use visual-process. Not for reviewing a change, use diff-review.
 ---
 
 # walkthrough
@@ -9,7 +9,7 @@ Each step on the page shows the action, the real screenshot and a check. Every s
 
 You write `steps.json`. `capture.py` runs the steps in a new, empty work folder and records them. `build.py` makes the page and refuses when a capture is missing, failed or older than its step.
 
-**Only how-to mode is built.** Vulnerability reproductions are planned, and only against a local test copy that the guide sets up. If the user asks for one, say so and stop.
+A guide that proves a vulnerability is the same page with a `finding` block on top. Read **Findings** before you write one.
 
 Needs: macOS or Linux, Python 3.9+, Node 22+, Chrome (`--chrome <path>` when it is not in the macOS default place). Terminal screenshots load xterm.js from unpkg, so they need a network.
 
@@ -27,7 +27,7 @@ Needs: macOS or Linux, Python 3.9+, Node 22+, Chrome (`--chrome <path>` when it 
 
 ## steps.json
 
-`example/` holds a complete guide that runs. Keys at the top: `title`, `result`, `steps`, and optional `needs`, `versions` (`name`, `run`), `env`, `mask` (regexes), `undo` (`do`, `cmd`). Text fields accept `` `code` `` and `**bold**`.
+`example/` holds a complete guide that runs. Keys at the top: `title`, `result`, `steps`, and optional `finding`, `needs`, `versions` (`name`, `run`), `env`, `mask` (regexes), `undo` (`do`, `cmd`). Text fields accept `` `code` `` and `**bold**`.
 
 Every step has `title`, `do`, `check.text`, `ifnot`, and one of these actions. `why` and `see` (a caption) are optional.
 
@@ -45,6 +45,24 @@ Every step has `title`, `do`, `check.text`, `ifnot`, and one of these actions. `
 - `match` must be text that appears only when the step worked. Text from the previous screen, or from the command that was typed, proves nothing.
 
 **Markers** are numbers on the screenshot, with a `label` each. `tui`: `text` (regex, first hit). `web`: `selector`. `supplied`: `left` and `y` from 0 to 1. Use at most 4 per screenshot. When the reader must choose, add `"pick": true` to the marker of the correct choice: it becomes green and the other markers become grey. `pick` needs no new capture.
+
+## Findings
+
+Keys of `finding`, all text unless noted:
+
+- Badges: `severity` (`Critical`, `High`, `Medium`, `Low` or `Info`), `software`, `affected` and `tested` (versions only, a few words). Optional: `rated_by` (who set the severity), `fixed` (without it the badge says "no fixed version"), `ids` (a list: CVE, CWE, the number in the report).
+- Sections: `impact`, `fix`, `scope`. Optional lists: `conditions` (what the bug needs, one per line) and `refs` (addresses).
+
+`example-finding/` is a complete one: a public curl CVE in a container without a network.
+
+- **Use a local test copy by default**, in a container with `--network none` when the bug allows it. `scope` then says "local test copy".
+- **A real target needs authorization first.** `scope` must name the engagement, the hosts and the test window, as the user gave them. If one is missing, ask. Never fill it in yourself. No script checks this: compare the host in every command with `scope` before a run.
+- **Show each step that touches a real target, and get the user's OK before you run it.** `capture.py` runs all steps again each time, so every new capture needs that OK too. Use `manual` or `supplied` for a step that must not run twice.
+- **Stop at the smallest proof that shows the bug**: a crash report, one harmless record, a version. No persistence, no bulk data, no denial of service, no hiding from detection.
+- **Show the normal case, then the bug, then the fixed version** with the same command. When there is no fixed version to test, say so in `fix`.
+- **A crash that is the proof is an expected result.** Set its `exit` and a `match` on the line that names the bug, not on any error.
+- **Claim only what a step showed.** For the rest of `impact`, name the source. Put what the bug needs in `conditions`, above all when a default setup is safe.
+- A finding on a real target is confidential. Add client names and hosts to `mask`. The `mask` does not change the text that you write or the commands on the page, so read those too.
 
 ## Masks
 

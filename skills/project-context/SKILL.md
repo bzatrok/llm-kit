@@ -105,6 +105,9 @@ condition survives, and says more:
 If a line will be falsified by ordinary progress, it is written wrong. Rewrite the condition,
 not the status.
 
+Apply the `asd-ste100` skill to the text that you write, in its STE-flavored mode. Never rewrite
+**Intent, verbatim**: those are the user's own words.
+
 ## What goes where
 
 Four files plausibly answer "context". The test that separates them: **which one is wrong if

@@ -20,7 +20,9 @@ The user runs this workflow every day. Write so they never have to decode you.
 - Say what you assumed and did not verify. Put it where the user cannot miss it.
 - Every question carries your recommended answer.
 
-Keep to the rules above (Simplified Technical English style) if you are unsure.
+Apply the `asd-ste100` skill to the handover, the log and your reports. Use strict mode for
+instructions, and run its `scripts/ste-lint.py` on the handover before you give it to the user.
+Never rewrite text that is quoted word for word, such as **Intent, verbatim**.
 
 ## What this is
 

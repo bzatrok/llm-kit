@@ -127,6 +127,8 @@ A lesson should be **beautiful** — clean, readable typography and layout — s
 
 The lesson should be short, and completable very quickly. Learners' working memory is very small, and we need to stay within it. But each lesson should give the user a single tangible win that they can build on. It should be directly tied to the mission, and should be in the user's zone of proximal development.
 
+Apply the `asd-ste100` skill to the text of lessons and reference documents, in its STE-flavored mode, and run its `scripts/ste-lint.py` on the visible text. Analogies stay: they carry the idea. For a lesson in another language, keep the sentence rules and do not run the linter.
+
 If possible, open the lesson file for the user by running a CLI command.
 
 Each lesson should link via HTML anchors to other lessons and reference documents.
