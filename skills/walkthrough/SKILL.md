@@ -1,6 +1,6 @@
 ---
 name: walkthrough
-description: Make a step-by-step guide with real screenshots, as one HTML page, by running every step and recording what happened. Use when the user says /walkthrough, "screenshot guide", "step-by-step guide", "document how to install X", or wants a how-to that someone else can follow and check. Also writes up a vulnerability as a pentest finding with proof: "write up this finding", "reproduce this CVE", "proof of concept for the report". Not for how a procedure works as a diagram, use visual-process. Not for reviewing a change, use diff-review.
+description: 'Make a step-by-step HTML guide with real screenshots, by running every step and recording it. Use when the user says /walkthrough, "screenshot guide", "step-by-step guide", "document how to install X", or wants a how-to that someone else can follow and check. Also writes up a vulnerability as a pentest finding with proof, for "write up this finding", "reproduce this CVE", "proof of concept for the report". Not for how a procedure works as a diagram, use visual-process. Not for reviewing a change, use diff-review.'
 ---
 
 # walkthrough

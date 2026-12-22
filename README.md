@@ -22,7 +22,7 @@ Each skill makes one HTML page. If you do not know which skill to use, start wit
 | `visual-map` | Shows how the parts of a system connect, and in which direction the data moves. |
 | `visual-process` | Shows the steps, decisions, inputs, outputs and states of a procedure. |
 | `visual-render` | Draws a real system as an animated isometric figure. It reads the system from its own config or code. |
-| `walkthrough` | Makes a how-to guide with real screenshots. It runs, records and checks every step, and masks private details. |
+| `walkthrough` | Makes a how-to guide or a security finding with real screenshots. It runs, records and checks every step, and masks private details. |
 
 ### Decide and review
 
@@ -53,6 +53,7 @@ Each skill makes one HTML page. If you do not know which skill to use, start wit
 
 | Skill | What it does |
 |---|---|
+| `asd-ste100` | Rewrites English text in short, clear sentences that have one meaning. Most skills here use it for the text they write. |
 | `marktplaats` | Sells your items on Marktplaats through Chrome. You approve every message before it sends the message. |
 
 ## Mods

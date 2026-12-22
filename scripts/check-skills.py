@@ -12,7 +12,7 @@ MAX_DESC = 520   # characters; all descriptions are loaded in every session
 MAX_ROW = 170    # characters of the README text
 PRIVATE = re.compile(r"/Users/|bzatrok")
 HOME_DIR = re.compile(r"~/(?:prod|dev)/")   # folders of one machine
-OUTSIDE = {"anatomy", "asd-ste100", "dataviz"}   # skills from other places that ours may name
+OUTSIDE = {"anatomy", "dataviz"}   # skills from other places that ours may name
 OWN_DIRS = ("references/", "templates/", "example/", "scripts/")
 bad = []
 
@@ -45,6 +45,8 @@ for d in sorted((ROOT / "skills").iterdir()):
         bad.append(f"{d.name}: no SKILL.md")
 
 for name, path in skills.items():
+    if "SOURCE.md" in files[name]:   # an unchanged copy from another author: its text is not ours to correct
+        continue
     text = path.read_text(encoding="utf-8")
     h = header(name, text)
     desc = h.get("description", "")
@@ -86,7 +88,8 @@ for name, path in skills.items():
                     bad.append(f"{name}:{n}: {ref} does not exist")
             elif ref.startswith(OWN_DIRS):
                 owner = [o for o in files if ref in files[o]]
-                if not (owner and any(o in line for o in owner)) and "asd-ste100" not in line:
+                near = "\n".join(text.splitlines()[max(0, n - 3):n])   # the owner can be named up to two lines earlier
+                if not any(o in near for o in owner):
                     bad.append(f"{name}:{n}: {ref} is not in the skill folder")
 
 HEAD = "## Research the input and check the truth\n"
