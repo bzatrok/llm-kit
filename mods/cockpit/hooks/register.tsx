@@ -4,6 +4,8 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { CockpitBlock, CockpitGauge, CockpitNote, CockpitSkill, CockpitWorker } from '../types'
 import { PRESERVE, buildNote, notesFor, pushNote, pushSkill, resumePrompt, shouldCompact, withPreserve } from './compaction'
 import { FILL_SYSTEM, fillPrompt, parseFill } from './fill'
+import { DEFAULTS, PROJECT_FILES, optionsIn, withOptions } from './options'
+import type { CockpitOptions } from './options'
 import { EMPTY_BLOCK, EMPTY_GAUGE, buildRows, formatTokens, mergeWorkers, parseBoard } from './layout'
 
 const COMMAND = 'cockpit'
@@ -11,7 +13,6 @@ const UPDATE_TOOL = 'mcp__cockpit__cockpit_update'
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit'])
 const REFRESH_MS = 20_000
 const NOTES_KEY = 'cockpit.notes'
-const DEFAULT_THRESHOLD = 200_000
 const BOARD_SCRIPT = 'tools/task.py'
 const NUDGE = 'cockpit: the situation block is stale; call cockpit_update.'
 const PROMPT_LINE =
@@ -28,6 +29,21 @@ const collapsed = atom({ plugin: 'cockpit', key: 'collapsed' } as const, false, 
 const editsSinceUpdate = atom({ plugin: 'cockpit', key: 'editsSinceUpdate' } as const, 0, SHAPE)
 // skills expanded this session: the summary and the resume prompt name them, so the model keeps following them
 const skills = atom({ plugin: 'cockpit', key: 'skills' } as const, [] as CockpitSkill[], SHAPE)
+
+/** The person's options with the project's laid over them, read when they are needed: an edit counts at once. */
+async function projectOptions($: EngineInterface, cwd: string, base: CockpitOptions): Promise<CockpitOptions> {
+  let out = base
+  for (const file of PROJECT_FILES) {
+    const path = `${cwd}/${file}`
+    try {
+      if (await $.fs.exists(path)) out = withOptions(out, optionsIn(String(await $.fs.read(path))))
+    } catch {
+      $.ui.log(`cockpit: ${file} could not be read; its cockpit options do not count`)
+    }
+  }
+
+  return out
+}
 
 /** Expanding with an empty block fills it from the transcript, so a running session needs no first update. */
 async function setCollapsed($: EngineInterface, value: boolean): Promise<void> {
@@ -106,7 +122,9 @@ async function refresh($: EngineInterface, cwd: string, readBoard: boolean): Pro
 }
 
 export const register: Register = (on, options) => {
-  const threshold = typeof options.thresholdTokens === 'number' ? options.thresholdTokens : DEFAULT_THRESHOLD
+  const personal = withOptions(DEFAULTS, options)
+  // the band draws often: it uses the value of the last session start, turn end or /cockpit done
+  let threshold = personal.thresholdTokens
   let cwd = ''
   let isWorking = false
   // a boundary the person marked with /cockpit done: model updates do not clear it, a compaction does
@@ -115,6 +133,7 @@ export const register: Register = (on, options) => {
 
   on('session.start', async ($, e, next) => {
     cwd = e.cwd
+    threshold = (await projectOptions($, cwd, personal)).thresholdTokens
     await $.command.register({ name: COMMAND, description: 'Collapse or expand the cockpit band (`on`, `off`); `done` marks a task boundary; expanding fills an empty band from the conversation; `note` prints the latest pre-compaction note, `notes` lists them' })
     await $.tool.register({
       name: 'cockpit_update',
@@ -173,7 +192,7 @@ export const register: Register = (on, options) => {
 
   on('tool.call', { tool: UPDATE_TOOL }, async ($, e) => {
     // one block per session: a subagent's goal and constraints would come back to the main model after a compaction
-    if (e.agentId !== undefined) return { result: NOT_YOURS }
+    if (e.agentId !== undefined && !(await projectOptions($, cwd, personal)).helpersMayUpdate) return { result: NOT_YOURS }
     const input = e as unknown as Partial<Record<keyof CockpitBlock | 'phase_done', string | boolean>>
     const text = (k: keyof CockpitBlock, prev: CockpitBlock) => (typeof input[k] === 'string' ? (input[k] as string) : prev[k])
     const updatedAt = await $.clock.now()
@@ -219,6 +238,8 @@ export const register: Register = (on, options) => {
     if (e.agentId !== undefined) return result
     isWorking = false
     await refresh($, cwd, true)
+    const settings = await projectOptions($, cwd, personal)
+    threshold = settings.thresholdTokens
 
     const reply = (await read($, editsSinceUpdate)) > 0 ? { ...result, text: NUDGE } : result
     const compact = shouldCompact({
@@ -229,7 +250,7 @@ export const register: Register = (on, options) => {
     })
     if (compact) {
       try {
-        const done = await $.session.compact({ instructions: withPreserve(undefined, await read($, skills)) })
+        const done = await $.session.compact({ instructions: withPreserve(undefined, await read($, skills), settings.constraints) })
         // the boundary is spent: the next one needs a new phase_done
         if (!done.skip) {
           const lastCompactionAt = await $.clock.now()
@@ -250,6 +271,7 @@ export const register: Register = (on, options) => {
     if (e.trigger === 'precompute') return next(e)
 
     const [b, g, w, s] = [await read($, block), await read($, gauge), await read($, workers), await read($, skills)]
+    const rules = (await projectOptions($, cwd, personal)).constraints
     const all = ((await $.store.get(NOTES_KEY)) as CockpitNote[] | undefined) ?? []
     const note = buildNote({
       cwd,
@@ -260,17 +282,18 @@ export const register: Register = (on, options) => {
       gauge: g,
       workers: w,
       skills: s,
+      rules,
     })
     await $.store.set(NOTES_KEY, pushNote(all, note))
 
     // the turn-end compaction already added the preserve list
-    const instructions = e.trigger === 'plugin' && e.instructions?.includes(PRESERVE) ? e.instructions : withPreserve(e.instructions, s)
+    const instructions = e.trigger === 'plugin' && e.instructions?.includes(PRESERVE) ? e.instructions : withPreserve(e.instructions, s, rules)
     const result = await next({ ...e, instructions })
     if (result.skip !== undefined) return result
 
     const lastCompactionAt = await $.clock.now()
     await update($, gauge, x => ({ ...x, lastCompactionAt }))
-    const resume = { role: 'user' as const, text: resumePrompt(cwd, b, w, s), toolUses: [] }
+    const resume = { role: 'user' as const, text: resumePrompt(cwd, b, w, s, rules), toolUses: [] }
 
     return { ...result, messages: [...result.messages, resume] }
   })

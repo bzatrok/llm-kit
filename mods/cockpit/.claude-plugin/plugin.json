@@ -9,6 +9,18 @@
       "title": "Compaction threshold (tokens)",
       "description": "Compact automatically at a task boundary once the context holds at least this many tokens.",
       "default": 200000
+    },
+    "constraints": {
+      "type": "string",
+      "title": "Standing rules",
+      "description": "Rules repeated after every compaction, for example what may be pushed. No cockpit_update changes them.",
+      "default": ""
+    },
+    "helpersMayUpdate": {
+      "type": "boolean",
+      "title": "Subagents may write the block",
+      "description": "Let a subagent's cockpit_update write the main session's goal, step and constraints.",
+      "default": false
     }
   }
 }

@@ -32,7 +32,8 @@ A Claude Code mod that keeps Ben oriented in every terminal tab: where the sessi
 - The always-on surface is the band above the prompt, never a sidebar. Ben's tabs are too narrow to dock a pane.
 - The band is a situation block that is rewritten, not a feed that is appended. A reader who joins ten minutes late reads it once.
 - The block is collapsible to two rows: the gauge and the "now" line.
-- Only the main session writes the block. A subagent has the same tool, but its call is refused: on 2026-12-24 a worker's goal and "no push" replaced the lead's, and the resume prompt gave them back as if Ben had set them.
+- Only the main session writes the block, unless the settings say otherwise (`helpersMayUpdate`). A subagent has the same tool, but its call is refused: on 2026-12-24 a worker's goal and "no push" replaced the lead's, and the resume prompt gave them back as if Ben had set them.
+- The options (`thresholdTokens`, `constraints`, `helpersMayUpdate`) stand under `pluginConfigs.cockpit.options`. A project overrides the person's in `.claude/settings.json`, then `.claude/settings.local.json`; the mod reads those itself, because the docs list `pluginConfigs` as a user or managed setting.
 - The main model writes the block through a tool call. No sidecar model summarises the transcript.
 - Compaction is expected from 200k tokens and fires at a task boundary. It is never forced by the mod at a number; the engine's own auto-compact stays the backstop.
 - Every compaction, manual or automatic, produces the note and the resume prompt. Ben never types "give me a post compact message" again.

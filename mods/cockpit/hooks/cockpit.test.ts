@@ -3,6 +3,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { buildRows, parseBoard } from './layout'
 import { resumePrompt } from './compaction'
+import { DEFAULTS, optionsIn, withOptions } from './options'
 import { fillPrompt, parseFill } from './fill'
 
 const TOOL = 'mcp__cockpit__cockpit_update'
@@ -130,6 +131,35 @@ test("a subagent's update leaves the block alone, and its edits do not make it s
   expect(last).toContain('Constraints: ask before spending.')
   expect(last).not.toContain('no push')
   expect(last).toContain("the person's words hold")
+})
+
+test('a project sets its own rules, threshold and helper access; the local file wins', async ($, on) => {
+  engine(on, 150_000)
+  const calls = compactEngine(on)
+  const files: Record<string, object> = {
+    '/repo/.claude/settings.json': { thresholdTokens: 900_000, constraints: 'push and PRs allowed', helpersMayUpdate: true },
+    '/repo/.claude/settings.local.json': { thresholdTokens: 100_000 },
+  }
+  on('fs.read', (_, e) => ({ value: JSON.stringify({ pluginConfigs: { cockpit: { options: files[e.path] } } }) }) as never)
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await $.tool.call({ tool: TOOL, agentId: 'a1', goal: 'row 60', now: 'row', constraints: 'no push' } as never)
+  await $.tool.call({ tool: TOOL, now: 'n', phase_done: true } as never)
+  await complete($)
+  // 150k is past the local file's 100k; the shared file's 900k would not have compacted
+  expect(calls.instructions.length).toBe(1)
+  expect(calls.instructions[0]).toContain('push and PRs allowed')
+
+  const out = await $.session.compact({ trigger: 'manual', messages: [{ role: 'user', text: 'hi', toolUses: [] }] } as never)
+  const last = out.messages?.[out.messages.length - 1]?.text ?? ''
+  expect(last).toContain('Goal: row 60.')
+  expect(last).toContain('Standing rules from the settings: push and PRs allowed. They hold over the constraints above.')
+  expect((await $.command.run({ command: 'cockpit', args: 'note' } as never)).text).toContain('project rules: push and PRs allowed')
+})
+
+test('options: a wrong type or a broken file changes nothing', () => {
+  expect(withOptions(DEFAULTS, { thresholdTokens: 'x', constraints: 3, helpersMayUpdate: 'yes' })).toEqual(DEFAULTS)
+  expect(withOptions(DEFAULTS, optionsIn('{"model":"opus"}'))).toEqual(DEFAULTS)
+  expect(() => optionsIn('{')).toThrow()
 })
 
 test('/cockpit collapses to the gauge and now rows', async ($, on) => {

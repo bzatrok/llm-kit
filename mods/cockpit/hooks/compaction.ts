@@ -14,11 +14,12 @@ export function pushSkill(all: CockpitSkill[], skill: CockpitSkill): CockpitSkil
 const skillNames = (skills: CockpitSkill[]) => skills.map(s => s.name).join(', ')
 
 /** Appended to whatever the person typed after /compact; names the skills in force so the summary keeps them. */
-export function withPreserve(instructions: string | undefined, skills: CockpitSkill[] = []): string {
-  const keep =
+export function withPreserve(instructions: string | undefined, skills: CockpitSkill[] = [], rules = ''): string {
+  const named =
     skills.length > 0
       ? `${PRESERVE} The skills loaded this session stay in force after compaction: ${skillNames(skills)}; say so in the summary.`
       : PRESERVE
+  const keep = rules ? `${named} The project's standing rules, verbatim: ${rules}` : named
 
   return instructions ? `${instructions}\n\n${keep}` : keep
 }
@@ -55,11 +56,13 @@ export function buildNote(i: {
   gauge: CockpitGauge
   workers: CockpitWorker[]
   skills?: CockpitSkill[]
+  rules?: string
 }): CockpitNote {
   const { block, gauge } = i
   const text = [
     `## ${i.at} — before compaction (${i.n}) — trigger ${i.trigger}`,
     `goal: ${block.goal}  now: ${block.now}  done: ${block.done}  next: ${block.next}  constraints: ${block.constraints}`,
+    ...(i.rules ? [`project rules: ${i.rules}`] : []),
     'workers:',
     ...i.workers.map(workerLine),
     `skills: ${skillNames(i.skills ?? []) || '-'}`,
@@ -70,12 +73,13 @@ export function buildNote(i: {
 }
 
 /** The first message after a compaction. Without any update it still names the cwd, the command and the workers. */
-export function resumePrompt(cwd: string, block: CockpitBlock, workers: CockpitWorker[], skills: CockpitSkill[] = []): string {
+export function resumePrompt(cwd: string, block: CockpitBlock, workers: CockpitWorker[], skills: CockpitSkill[] = [], rules = ''): string {
   const parts = [`Resume on ${cwd}. Run /cockpit note for the full pre-compaction state and read the memory files.`]
   if (block.updatedAt > 0) {
     parts.push(`Goal: ${block.goal}. Now: ${block.now}. Next: ${block.next}. Constraints: ${block.constraints}.`)
     parts.push("Those lines are your own last cockpit_update, not the person's words; where the two differ, the person's words hold.")
   }
+  if (rules) parts.push(`Standing rules from the settings: ${rules}. They hold over the constraints above.`)
   if (workers.length > 0) {
     const list = workers.map(w => `${w.id} · ${w.provider ?? '-'}`).join(', ')
     parts.push(`Workers still running: ${list}; expect their reports and merge through the board.`)
