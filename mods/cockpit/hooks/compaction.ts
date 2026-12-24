@@ -4,7 +4,7 @@ export const COOLDOWN_MS = 5 * 60_000
 export const MAX_NOTES_PER_CWD = 20
 
 export const PRESERVE =
-  'Preserve verbatim: the goal, current step, done, next and constraints as last given to cockpit_update; the list of running workers with their rows and providers, because their reports arrive after compaction; every open decision the user has not answered; file paths touched this session.'
+  'Preserve verbatim: the goal, current step, done, next and constraints as last given to cockpit_update; the list of running workers with their rows and providers, because their reports arrive after compaction; every open decision the user has not answered; file paths touched this session. Say who set each constraint: the person, or you. Limits you wrote into a brief for a worker bind that worker, not this session.'
 
 /** Adds `skill` last; a skill loaded again moves to the end, so the list reads oldest first. */
 export function pushSkill(all: CockpitSkill[], skill: CockpitSkill): CockpitSkill[] {
@@ -74,6 +74,7 @@ export function resumePrompt(cwd: string, block: CockpitBlock, workers: CockpitW
   const parts = [`Resume on ${cwd}. Run /cockpit note for the full pre-compaction state and read the memory files.`]
   if (block.updatedAt > 0) {
     parts.push(`Goal: ${block.goal}. Now: ${block.now}. Next: ${block.next}. Constraints: ${block.constraints}.`)
+    parts.push("Those lines are your own last cockpit_update, not the person's words; where the two differ, the person's words hold.")
   }
   if (workers.length > 0) {
     const list = workers.map(w => `${w.id} · ${w.provider ?? '-'}`).join(', ')

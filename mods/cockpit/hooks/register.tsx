@@ -16,6 +16,8 @@ const BOARD_SCRIPT = 'tools/task.py'
 const NUDGE = 'cockpit: the situation block is stale; call cockpit_update.'
 const PROMPT_LINE =
   'Keep the cockpit current. Call cockpit_update when the goal, the current step, what is done, what comes next, or the constraints change. Set phase_done true when a unit of work closes and the next one has not started; any update without it clears the mark. One line per field, no markdown. Never ask the person to run /compact: the cockpit compacts by itself at a phase_done boundary once the context is past the threshold.'
+/** What a subagent gets back: the block is the main session's, and its limits must not become the session's. */
+const NOT_YOURS = 'Not recorded: the cockpit belongs to the main session. Put your state in your report instead.'
 const FIELD = { type: 'string', maxLength: 120 }
 
 const SHAPE = { shape: 'cockpit-1' } as const
@@ -170,6 +172,8 @@ export const register: Register = (on, options) => {
   })
 
   on('tool.call', { tool: UPDATE_TOOL }, async ($, e) => {
+    // one block per session: a subagent's goal and constraints would come back to the main model after a compaction
+    if (e.agentId !== undefined) return { result: NOT_YOURS }
     const input = e as unknown as Partial<Record<keyof CockpitBlock | 'phase_done', string | boolean>>
     const text = (k: keyof CockpitBlock, prev: CockpitBlock) => (typeof input[k] === 'string' ? (input[k] as string) : prev[k])
     const updatedAt = await $.clock.now()
@@ -199,7 +203,7 @@ export const register: Register = (on, options) => {
 
   on('tool.call', async ($, e, next) => {
     const result = await next(e)
-    if (EDIT_TOOLS.has(e.tool)) await update($, editsSinceUpdate, n => n + 1)
+    if (e.agentId === undefined && EDIT_TOOLS.has(e.tool)) await update($, editsSinceUpdate, n => n + 1)
 
     return result
   })
