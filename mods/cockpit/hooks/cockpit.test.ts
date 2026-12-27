@@ -114,6 +114,24 @@ test('an Edit without cockpit_update gets the nudge, an update clears it', async
   expect((await complete($)).text).toBe('done')
 })
 
+test("a subagent's update leaves the block alone, and its edits do not make it stale", async ($, on) => {
+  engine(on)
+  compactEngine(on)
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await $.tool.call({ tool: TOOL, goal: 'ship', now: 'lead', constraints: 'ask before spending' } as never)
+  const refused = await $.tool.call({ tool: TOOL, agentId: 'a1', goal: 'row 60', now: 'row', constraints: 'no push' } as never)
+  expect(JSON.stringify(refused)).toContain('belongs to the main session')
+  await $.tool.call({ tool: 'Edit', agentId: 'a1', file_path: '/repo/a.ts' } as never)
+  expect((await complete($)).text).toBe('done')
+
+  const out = await $.session.compact({ trigger: 'plugin', messages: [{ role: 'user', text: 'hi', toolUses: [] }] } as never)
+  const last = out.messages?.[out.messages.length - 1]?.text ?? ''
+  expect(last).toContain('Goal: ship. Now: lead.')
+  expect(last).toContain('Constraints: ask before spending.')
+  expect(last).not.toContain('no push')
+  expect(last).toContain("the person's words hold")
+})
+
 test('/cockpit collapses to the gauge and now rows', async ($, on) => {
   engine(on)
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
