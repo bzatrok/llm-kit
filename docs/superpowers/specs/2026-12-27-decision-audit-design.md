@@ -1,0 +1,53 @@
+# decision-audit: design
+
+Status: proposed, not approved.
+
+## Intent
+Look back at what was decided, when, and why. The reader can be a product owner, in a folder with or without git.
+
+## Goals
+- One record of every recorded decision in a project.
+- A timeline to read it, with horizontal swipe.
+- The decision page still shows only open questions.
+
+## Non-goals
+- No automatic capture of everything said in chat.
+- No import of older decisions from handover logs or git history.
+- No server, account or database.
+
+## Approaches
+- A (picked): a shared record file and a new `decision-audit` skill. Costs two skills to maintain.
+- B: a History view inside `decision-page`. Mixes old and open questions; no history without a page.
+- C: rebuild from git and handover logs on demand. The reason is often missing; fails without git.
+
+## Record
+`DECISIONS.md` at the git root, or in the current folder without git. Entries are added at the end and never edited.
+
+    ## D-007 · Login method
+    - When: 2026-12-27 14:05
+    - Decided by: <name>
+    - Source: decision page | chat | meeting
+    - Options: A magic link; B password
+    - Picked: A
+    - Why: <the reason, in the decider's words where there is one>
+    - Replaces: D-002      (only when it changes an earlier decision)
+    - Commit: a1b2c3d      (only in a git repo; HEAD at the time of recording)
+
+A missing reason is written as "not given". It is never invented.
+
+## Changes
+- `decision-page`, step 6: append each answer to `DECISIONS.md` in the format above.
+- New `decision-audit` skill:
+  - record a decision made elsewhere, when the user asks;
+  - build the timeline page from the file.
+- The timeline: cards in date order, swipe sideways; tap a card for options and reason; a replaced decision is marked and links to the newer one; a search box.
+- `handover-workflow`, `project-context`: their decision lines cite the entry number.
+- README row.
+
+## My calls
+- A standard-library Python script turns the file into the page, so no entry is dropped or reworded.
+- The format and the append rule live in `decision-audit`; the other skills point to it.
+
+## Checks
+- `python3 scripts/check-skills.py` exits 0; `python3 scripts/test-triggers.py` after the new description.
+- A sample record renders; screenshots at desktop and phone width.
