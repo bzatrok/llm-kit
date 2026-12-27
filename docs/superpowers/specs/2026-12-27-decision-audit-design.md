@@ -35,6 +35,13 @@ Look back at what was decided, when, and why. The reader can be a product owner,
 
 A missing reason is written as "not given". It is never invented.
 
+## First run
+The first run of `decision-page` or `decision-audit` that finds no `DECISIONS.md` sets it up:
+- Say where the file will be, then create it.
+- In a git repo: commit it. Each later round of entries is its own commit, containing only that file. Never push.
+- Without git: offer once to run `git init`. If declined, keep the plain file and leave out `Commit:`.
+- If the repo has a public remote, say that pushing will publish the decisions and names, and ask before creating the file there.
+
 ## Changes
 - `decision-page`, step 6: append each answer to `DECISIONS.md` in the format above.
 - New `decision-audit` skill:
