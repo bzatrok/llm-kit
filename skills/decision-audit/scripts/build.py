@@ -3,12 +3,13 @@
 
 Usage: python3 build.py [path/to/DECISIONS.md]
 """
+import datetime
 import json
 import pathlib
 import re
 import sys
 
-FIELDS = ("When", "Decided by", "Source", "Options", "Picked", "Why", "Replaces", "Commit")
+FIELDS = ("Area", "When", "Decided by", "Source", "Options", "Picked", "Why", "Replaces", "Commit")
 REQUIRED = ("When", "Decided by", "Source", "Picked", "Why")
 
 
@@ -41,8 +42,15 @@ def check(entries):
         if e["id"] in by_id:
             problems.append(f"{e['id']}: the number is used twice")
         problems += [f"{e['id']}: no {k}" for k in REQUIRED if not e.get(k)]
+        if e.get("When"):
+            try:
+                datetime.datetime.fromisoformat(e["When"])
+            except ValueError:
+                problems.append(f"{e['id']}: When is not `YYYY-MM-DD HH:MM`")
         old = e.get("Replaces")
-        if old in by_id:
+        if old in by_id and "ReplacedBy" in by_id[old]:
+            problems.append(f"{e['id']}: {old} is already replaced by {by_id[old]['ReplacedBy']}")
+        elif old in by_id:
             by_id[old]["ReplacedBy"] = e["id"]
         elif old:
             problems.append(f"{e['id']}: replaces {old}, which is not an earlier entry")

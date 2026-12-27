@@ -47,7 +47,7 @@ The first run of `decision-page` or `decision-audit` that finds no `DECISIONS.md
 - New `decision-audit` skill:
   - record a decision made elsewhere, when the user asks;
   - build `DECISIONS.html`, a lightweight timeline page, from the file.
-- The timeline: cards in date order, swipe sideways; tap a card for options and reason; a replaced decision is marked and links to the newer one; a search box.
+- The timeline: a light Gantt chart for a shared screen. Lane per area (`Area:` field), row per topic, a bar while a decision applies, grey when replaced; click for options and reason; arrow keys step through; search.
 - `handover-workflow`, `project-context`: their decision lines cite the entry number.
 - README row.
 

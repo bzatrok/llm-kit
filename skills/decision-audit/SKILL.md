@@ -24,6 +24,7 @@ Add the entry at the end of the file.
 
 ```markdown
 ## D-007 · Login method
+- Area: Sign-in
 - When: 2026-03-04 14:05
 - Decided by: Sam
 - Source: decision page
@@ -35,6 +36,7 @@ Add the entry at the end of the file.
 ```
 
 - **Number**: one more than the highest number in the file.
+- **Area**: the part of the product, one or two words. Reuse a name the file already has. It becomes a lane on the page.
 - **When**: the date and time of the decision, from the `date` command or from the user.
 - **Source**: `decision page`, `chat` or `meeting`.
 - **Why**: the reason in the decider's words. If none was given, write `not given`. Never make one up.
@@ -52,7 +54,7 @@ Ask for a missing decider or date. Then, in a git repo, commit only this file: `
 python3 <this skill folder>/scripts/build.py DECISIONS.md
 ```
 
-It writes `DECISIONS.html` beside the record: cards from old to new, swipe sideways, tap a card for the reason, search box. If it lists problems, correct the record and run it again. Give the user the file path. Do not commit the page.
+It writes `DECISIONS.html` beside the record, made for a shared screen: a Gantt chart with a lane per area and a row per topic. A bar runs while a decision applies and turns grey when it is replaced. Click a bar for the reason; the arrow keys step through the decisions in date order. If it lists problems, correct the record and run it again. Give the user the file path. Do not commit the page.
 
 ## Answer a question about the past
 
