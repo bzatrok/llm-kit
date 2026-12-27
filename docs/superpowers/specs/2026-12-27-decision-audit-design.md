@@ -1,6 +1,6 @@
 # decision-audit: design
 
-Status: proposed, not approved.
+Status: approved.
 
 ## Intent
 Look back at what was decided, when, and why. The reader can be a product owner, in a folder with or without git.
@@ -46,7 +46,7 @@ The first run of `decision-page` or `decision-audit` that finds no `DECISIONS.md
 - `decision-page`, step 6: append each answer to `DECISIONS.md` in the format above.
 - New `decision-audit` skill:
   - record a decision made elsewhere, when the user asks;
-  - build the timeline page from the file.
+  - build `DECISIONS.html`, a lightweight timeline page, from the file.
 - The timeline: cards in date order, swipe sideways; tap a card for options and reason; a replaced decision is marked and links to the newer one; a search box.
 - `handover-workflow`, `project-context`: their decision lines cite the entry number.
 - README row.

@@ -53,7 +53,7 @@ Produce ONE HTML page from `template.html` in this folder. The reader scrolls it
 3. Copy `template.html`, fill it, set the storage key, delete the parts you do not use.
 4. Screenshot it at both sizes and fix what you see.
 5. Give the reader the link or the file first, then the list of labels, then: "tap, copy, paste the line here".
-6. When the line comes back: record each answer where the project records decisions, word for word, before you act on it. An answer with a note that changes the option ("B, but smaller") is a new instruction, not option B.
+6. When the line comes back: add each answer to `DECISIONS.md` as the `decision-audit` skill says (format, first run, commit), with the note word for word, before you act on it. An answer with a note that changes the option ("B, but smaller") is a new instruction, not option B.
 
 ## Where the page lives
 
