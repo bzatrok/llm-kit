@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decisions</title>
+<style>
+:root{--bg:#0b1020;--card:#121a30;--line:#26314f;--text:#e8ecf5;--dim:#98a3bd;--amber:#f0b84a}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:20px}h1{margin:0 0 10px;font-size:24px}p{margin:0}
+input{width:100%;max-width:360px;box-sizing:border-box;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#track{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 20px 24px;scroll-padding:0 20px}
+article{flex:0 0 min(300px,82vw);scroll-snap-align:start;border-top:3px solid var(--line);padding-top:10px}
+time{display:block;color:var(--dim);font-size:14px;margin-bottom:8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;list-style:none}summary b{color:var(--amber)}summary strong{display:block;margin:4px 0}
+details.old{opacity:.6}dl{margin:10px 0 0}dt{color:var(--dim);font-size:13px;margin-top:8px}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+a{color:var(--amber)}.flag{font-size:13px;color:var(--dim)}
+</style></head><body>
+<header><h1>Decisions</h1><input id="q" type="search" placeholder="Search" aria-label="Search"><p class="flag" id="count"></p></header>
+<main id="track"></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const all=JSON.parse(document.getElementById('data').textContent),track=document.getElementById('track');
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
+const link=(label,id)=>{const p=el('p',label+' ','flag'),a=el('a',id);a.href='#'+id;p.append(a);return p;};
+const cards=all.map(d=>{const card=el('article'),box=el('details','',d.ReplacedBy?'old':''),sum=el('summary'),dl=el('dl');card.id=d.id;
+sum.append(el('b',d.id),el('strong',d.title),el('span',d.Picked));
+if(d.Replaces)sum.append(link('Replaces',d.Replaces));if(d.ReplacedBy)sum.append(link('Replaced by',d.ReplacedBy));
+for(const k of ['Why','Options','Decided by','Source','Commit'])if(d[k])dl.append(el('dt',k),el('dd',d[k]));
+box.append(sum,dl);card.append(el('time',d.When),box);track.append(card);return{card,box,text:Object.values(d).join(' ').toLowerCase()};});
+function filter(){const q=document.getElementById('q').value.trim().toLowerCase();let n=0;cards.forEach(c=>{c.card.hidden=!c.text.includes(q);n+=!c.card.hidden;});
+document.getElementById('count').textContent=n+' of '+cards.length+(cards.length===1?' decision':' decisions');}
+function show(){const c=cards.find(c=>'#'+c.card.id===location.hash);if(!c)return;document.getElementById('q').value='';filter();c.box.open=true;c.card.scrollIntoView({inline:'start',block:'nearest'});}
+document.getElementById('q').addEventListener('input',filter);addEventListener('hashchange',show);filter();
+if(location.hash)show();else track.scrollLeft=track.scrollWidth;
+</script></body></html>

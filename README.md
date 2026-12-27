@@ -31,6 +31,7 @@ Each skill makes one HTML page. If you do not know which skill to use, start wit
 | `discuss` | Discusses a subject with you in short turns, one question at a time, until you stop it. |
 | `research` | Compares the options for a real-life decision against captured evidence, and writes an HTML report. |
 | `decision-page` | Makes a page of open decisions. You tap your answers, then paste one line back into the chat. |
+| `decision-audit` | Records decisions in `DECISIONS.md` and shows them as a timeline: what was decided, when and why. |
 | `diff-review` | Makes a review page from a git diff, with explanations. You comment on lines, then paste one feedback text back into the chat. |
 
 ### Learn
