@@ -7,7 +7,7 @@ Look back at what was decided, when, and why. The reader can be a product owner,
 
 ## Goals
 - One record of every recorded decision in a project.
-- A timeline to read it, with horizontal swipe.
+- A timeline to read it on a shared screen.
 - The decision page still shows only open questions.
 
 ## Non-goals
@@ -47,7 +47,7 @@ The first run of `decision-page` or `decision-audit` that finds no `DECISIONS.md
 - New `decision-audit` skill:
   - record a decision made elsewhere, when the user asks;
   - build `DECISIONS.html`, a lightweight timeline page, from the file.
-- The timeline: a light Gantt chart for a shared screen. Lane per area (`Area:` field), row per topic, a bar while a decision applies, grey when replaced; click for options and reason; arrow keys step through; search.
+- The timeline, for a shared screen: one flat line per subject, from the old decision to the new one, with the reason at the right. Colour per area (`Area:` field). It opens on the changed decisions, or on all when none has changed; a switch shows all. Click for options and reason; arrow keys step through; search. It replaced a Gantt chart, after a comparison of four designs.
 - `handover-workflow`, `project-context`: their decision lines cite the entry number.
 - README row.
 

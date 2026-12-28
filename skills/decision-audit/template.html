@@ -1,73 +1,82 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decisions</title>
 <style>
-:root{--ink:#1d2939;--dim:#5d6b82;--axis:#44546a;--grid:#e3e9f2;--now:#d0171b;--side:280px}
-*{box-sizing:border-box}
-body{margin:0;padding:24px 24px 320px;background:#fff;color:var(--ink);font:18px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:18px}h1{margin:0;font-size:32px;margin-right:auto}
-input{font:inherit;padding:10px 14px;border:1px solid #c5cede;border-radius:10px;width:260px}
-#count{color:var(--dim)}
-#scroll{overflow-x:auto}#chart{position:relative;min-width:calc(var(--side) + var(--months)*150px)}
-.axis,.row{display:grid;grid-template-columns:var(--side) 1fr}
-.axis .track{min-height:0;display:flex;background:var(--axis);color:#fff;border-bottom:6px solid var(--now);border-radius:8px 8px 0 0}
-.axis span{padding:10px 12px;overflow:hidden;white-space:nowrap;font-weight:600}
-.lane{margin-top:12px;background:var(--tint)}
-.lane h2{margin:0;padding:8px 16px;font-size:16px;text-transform:uppercase;letter-spacing:.04em;background:var(--color);color:#fff}
-.row{border-top:1px solid #fff}
-.name{position:sticky;left:0;z-index:2;background:var(--tint);padding:20px 16px;font-weight:650;border-right:3px solid var(--color)}
-.track{position:relative;min-height:76px}
-.month{position:absolute;top:0;bottom:0;border-left:1px solid var(--grid)}
-button.seg{position:absolute;top:8px;bottom:8px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.seg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;padding-left:14px}
-.seg i{display:block;height:18px;border-radius:0 9px 9px 0;background:var(--color);position:relative}
-.seg i::before{content:"";position:absolute;left:-11px;top:-2px;width:22px;height:22px;background:var(--color);border:3px solid #fff;transform:rotate(45deg)}
-.seg.old{color:var(--dim)}.seg.old span{font-weight:500;text-decoration:line-through}.seg.old i,.seg.old i::before{background:#b8c0ce}
-.seg:hover span,.seg.sel span{text-decoration:underline}.seg.sel i{outline:3px solid var(--ink)}.seg.miss{opacity:.15}
-.today{position:absolute;top:0;bottom:0;width:2px;background:var(--now);pointer-events:none}
-#detail{position:fixed;left:24px;right:24px;bottom:20px;max-height:280px;overflow-y:auto;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:0 12px 40px #1d293933;padding:18px 24px;z-index:5}
-#detail h3{margin:0 0 4px;font-size:24px}#detail p{margin:4px 0;white-space:pre-wrap}#detail small{color:var(--dim);font-size:16px}
-#detail button{float:right;margin-left:8px;font:inherit;min-width:48px;min-height:44px;border:1px solid #c5cede;border-radius:10px;background:#fff;cursor:pointer}
+:root{--ink:#1d2939;--dim:#55627a;--old:#9aa4b5;--oldline:#c4ccd9;--edge:#c5cede;--cols:minmax(0,3fr) minmax(0,5fr) minmax(0,5fr) minmax(0,5fr)}
+*,::before{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:24px 32px 40px;background:#fff;color:var(--ink);font:20px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}
+body.open{padding-bottom:340px}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap}h1{margin:0 auto 0 0;font-size:38px}
+input,header button{font:inherit;min-height:46px;padding:8px 16px;border:1px solid var(--edge);border-radius:10px;background:#fff;color:inherit}
+input{width:260px;max-width:100%}header button{cursor:pointer}header button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sub{margin:6px 0 22px;color:var(--dim)}
+.heads,.row{display:grid;grid-template-columns:var(--cols)}
+.heads{color:var(--dim);font-weight:700}
+.row{align-items:center;padding:8px 0}
+.subject{padding-right:20px;font-size:24px;font-weight:700;overflow-wrap:anywhere}.subject small{display:block;font-size:17px;font-weight:600;color:var(--color)}
+.before{display:flex;min-width:0}
+.dec{flex:1;min-width:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.text{height:66px;display:flex;align-items:flex-end;margin:0 16px 0 38px;font-size:25px;font-weight:700}
+.text span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.bar{display:block;height:8px;margin:14px 0 10px;background:var(--color);border-radius:0 8px 8px 0;position:relative}
+.bar::before{content:"";position:absolute;left:0;top:-12px;width:32px;height:32px;border:7px solid var(--color);border-radius:50%;background:#fff}
+.date{display:block;margin-left:38px;font-size:17px;color:var(--dim)}
+.old .text{font-size:23px;font-weight:400;color:var(--dim);text-decoration:line-through}
+.old .bar{background:var(--oldline);border-radius:0}.old .bar::before{width:26px;height:26px;top:-9px;border-color:var(--old)}
+.dec:hover .text{text-decoration:underline}.dec.old:hover .text{text-decoration:line-through underline}
+.dec.sel .bar::before{box-shadow:0 0 0 4px var(--ink)}
+.why{padding-left:40px;font-size:21px}.why span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere}
+.why b{display:none;color:var(--dim)}
+#detail{position:fixed;left:32px;right:32px;bottom:20px;max-height:300px;overflow-y:auto;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:0 12px 40px #1d293933;padding:18px 24px;z-index:5}
+#detail h2{margin:0 0 4px;font-size:26px}#detail p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}#detail small{color:var(--dim);font-size:17px}
+#detail button{float:right;margin-left:8px;font:inherit;min-width:48px;min-height:44px;border:1px solid var(--edge);border-radius:10px;background:#fff;color:inherit;cursor:pointer}
+@media(max-width:900px){body{padding:16px 16px 40px}#detail{left:12px;right:12px;bottom:12px}h1{font-size:30px}.heads{display:none}
+.row{grid-template-columns:1fr;gap:10px;padding:18px 0;border-top:1px solid var(--oldline)}.before{flex-direction:column;gap:14px}.before:empty{display:none}
+.text{height:auto;font-size:22px}.old .text{font-size:20px}.why{padding-left:38px}.why b{display:block;font-size:17px}}
 </style></head><body>
-<header><h1>Decisions</h1><span id="count"></span><input id="q" type="search" placeholder="Search" aria-label="Search"></header>
-<div id="scroll"><div id="chart"></div></div>
+<header><h1>Decisions</h1><button type="button" id="changed">Changed</button><button type="button" id="all">All</button><input id="q" type="search" placeholder="Search" aria-label="Search"></header>
+<p class="sub" id="sub" aria-live="polite"></p>
+<div class="heads"><span>Subject</span><span>Before</span><span>Now</span><span style="padding-left:40px">Why</span></div>
+<main id="rows"></main>
 <aside id="detail" hidden aria-live="polite"></aside>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 const all=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
-const day=s=>new Date(s.slice(0,10)+'T00:00');
-const byId=Object.fromEntries(all.map(d=>[d.id,d])),root=d=>d.Replaces?root(byId[d.Replaces]):d;
-const today=new Date(),first=day(all[0]?.When||today.toISOString()),last=new Date(Math.max(today,...all.map(d=>day(d.When))));
-const from=new Date(first.getFullYear(),first.getMonth(),1),to=new Date(last.getFullYear(),last.getMonth()+2,1);
-const pos=t=>(t-from)/(to-from)*100;
-const months=[];for(let m=new Date(from);m<to;m.setMonth(m.getMonth()+1))months.push(new Date(m));
-const chart=$('chart');chart.style.setProperty('--months',months.length);
-const axis=el('div','axis'),scale=el('div','track');axis.append(el('div'),scale);chart.append(axis);
-months.forEach((m,i)=>{const s=el('span','',m.toLocaleDateString('en-GB',{month:'short'})+(i===0||m.getMonth()===0?' '+m.getFullYear():''));s.style.width=pos(months[i+1]||to)-pos(m)+'%';scale.append(s);});
-const colors=[['#3f7fc1','#eaf2fb'],['#c98a00','#fdf4df'],['#4f8f3a','#ebf5e6'],['#7b5ea7','#f2eefa'],['#b4534b','#fbeeed'],['#5d6b82','#eff1f5']];
-const lanes={};all.forEach(d=>{const r=root(d),area=r.Area||'General';((lanes[area]||={})[r.id]||=[]).push(d);});
-const segs=[];
-Object.entries(lanes).forEach(([area,topics],i)=>{const lane=el('div','lane'),[color,tint]=colors[i%colors.length];lane.style.setProperty('--color',color);lane.style.setProperty('--tint',tint);lane.append(el('h2','',area));
-Object.values(topics).forEach(list=>{const row=el('div','row'),track=el('div','track');row.append(el('div','name',list[list.length-1].title),track);
-months.forEach(m=>{const g=el('div','month');g.style.left=pos(m)+'%';track.append(g);});
-const now=el('div','today');now.style.left=pos(today)+'%';track.append(now);
-list.forEach((d,n)=>{const b=el('button','seg'+(d.ReplacedBy?' old':'')),next=list[n+1],start=pos(day(d.When)),end=pos(next?day(next.When):to);
-b.type='button';b.style.left=start+'%';b.style.width='max(24px,'+(end-start)+'%)';b.title=d.id+': '+d.Picked;
-const bar=el('i');bar.style.width=next?'100%':'max(12px,'+Math.max(0,(pos(today)-start)/(end-start)*100)+'%)';
-b.append(el('span','',d.Picked),bar);b.addEventListener('click',()=>pick(d.id));track.append(b);segs.push({d,b,text:(area+' '+Object.values(d).join(' ')).toLowerCase()});});
-lane.append(row);});chart.append(lane);});
-segs.sort((a,b)=>a.d.When.localeCompare(b.d.When));
-let current=null;
-function pick(id){current=segs.find(s=>s.d.id===id)||null;segs.forEach(s=>s.b.classList.toggle('sel',s===current));const box=$('detail');box.hidden=!current;box.textContent='';if(!current)return;
-const d=current.d,button=(label,name,act)=>{const b=el('button','',label);b.type='button';b.setAttribute('aria-label',name);b.addEventListener('click',act);box.append(b);};
-button('✕','Close',()=>pick(null));button('›','Next decision',()=>step(1));button('‹','Previous decision',()=>step(-1));
-box.append(el('small','',[d.id,d.When,d['Decided by'],d.Source,d.Commit].filter(Boolean).join(' · ')),el('h3','',d.title+': '+d.Picked),el('p','','Why: '+d.Why));
+const byId=Object.fromEntries(all.map(d=>[d.id,d])),thisYear=new Date().getFullYear();
+const date=s=>{const d=new Date(s.slice(0,10)+'T00:00');return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',...(d.getFullYear()===thisYear?{}:{year:'numeric'})});};
+const reason=d=>/^not given\.?$/i.test(d.Why)?'Not given':d.Why;
+const chain=d=>d.Replaces?[...chain(byId[d.Replaces]),d]:[d];
+const colors=['#2f6dac','#9c3f38','#3d7a2c','#6b4f96','#946200','#55627a'],areaOf=d=>d.Area||'General',areas=[...new Set(all.map(areaOf))];
+// One topic is one row: the decision that applies now, and the ones it replaced. The newest is at the top.
+const topics=all.filter(d=>!d.ReplacedBy).map(chain).reverse().map(list=>{
+const now=list[list.length-1],row=el('section','row'),subject=el('div','subject',now.title),before=el('div','before'),why=el('div','why');
+row.style.setProperty('--color',colors[areas.indexOf(areaOf(now))%colors.length]);subject.append(el('small','',areaOf(now)));
+const items=list.map(d=>{const b=el('button','dec'+(d===now?'':' old')),text=el('span','text');b.type='button';text.append(el('span','',d.Picked));
+b.append(text,el('span','bar'),el('span','date',date(d.When)));b.addEventListener('click',()=>pick(d.id));if(d!==now)before.append(b);return{d,b};});
+why.append(el('b','','Why'),el('span','',reason(now)));row.append(subject,before,items[items.length-1].b,why);$('rows').append(row);
+return{row,items,changed:list.length>1,text:list.map(d=>Object.values(d).join(' ')).join(' ').toLowerCase()};});
+const changes=topics.filter(t=>t.changed).length;
+let view=changes?'changed':'all',current=null;
+const visible=()=>topics.filter(t=>!t.row.hidden).flatMap(t=>t.items);
+function draw(){const q=$('q').value.trim().toLowerCase();let n=0;topics.forEach(t=>{const show=(view==='all'||t.changed)&&t.text.includes(q);t.row.hidden=!show;n+=show;});
+$('changed').setAttribute('aria-pressed',view==='changed');$('all').setAttribute('aria-pressed',view==='all');
+$('sub').textContent=q?n+' of '+topics.length+' subjects found.':!all.length?'No decisions.':view==='all'?topics.length+(topics.length===1?' subject':' subjects')+', '+changes+' changed.':
+changes?'Each line starts at the old decision and goes to the new one. '+changes+' of '+topics.length+' subjects changed.':'No decision has changed.';
+if(current&&!visible().some(i=>i.d===current))pick(null);}
+function show(v){view=v;$('q').value='';draw();}
+function pick(id){current=byId[id]||null;topics.forEach(t=>t.items.forEach(i=>i.b.classList.toggle('sel',i.d===current)));
+const box=$('detail'),d=current;box.hidden=!d;document.body.classList.toggle('open',!!d);box.textContent='';if(!d)return;
+const button=(label,name,act)=>{const b=el('button','',label);b.type='button';b.setAttribute('aria-label',name);b.addEventListener('click',act);box.append(b);};
+button('✕','Close',()=>pick(null));button('↓','Next decision',()=>step(1));button('↑','Previous decision',()=>step(-1));
+box.append(el('small','',[d.id,d.When,d['Decided by'],d.Source,d.Commit].filter(Boolean).join(' · ')),el('h2','',d.title),el('p','',d.Picked),el('p','','Why: '+reason(d)));
 if(d.Options)box.append(el('p','','Options: '+d.Options));
 if(d.Replaces)box.append(el('p','','Replaces '+d.Replaces+': '+byId[d.Replaces].Picked));if(d.ReplacedBy)box.append(el('p','','Replaced by '+d.ReplacedBy+': '+byId[d.ReplacedBy].Picked));
-current.b.scrollIntoView({block:'nearest',inline:'nearest'});}
-function step(by){const i=segs.indexOf(current),n=segs[i<0?0:Math.min(segs.length-1,Math.max(0,i+by))];if(n)pick(n.d.id);}
-function filter(){const q=$('q').value.trim().toLowerCase();let n=0;segs.forEach(s=>{const hit=s.text.includes(q);s.b.classList.toggle('miss',!hit);n+=hit;});$('count').textContent=n+' of '+segs.length+(segs.length===1?' decision':' decisions');}
-$('q').addEventListener('input',filter);
-addEventListener('keydown',e=>{if(e.target===$('q'))return;if(e.key==='ArrowRight'){e.preventDefault();step(1);}if(e.key==='ArrowLeft'){e.preventDefault();step(-1);}if(e.key==='Escape')pick(null);});
-filter();if(location.hash)pick(location.hash.slice(1));else $('scroll').scrollLeft=$('scroll').scrollWidth;
+const b=topics.flatMap(t=>t.items).find(i=>i.d===d).b,r=b.getBoundingClientRect(),top=box.getBoundingClientRect().top;
+if(r.bottom>top)scrollBy(0,r.bottom-top+20);else if(r.top<0)scrollBy(0,r.top-20);}
+function step(by){const list=visible(),i=list.findIndex(x=>x.d===current),n=list[i<0?0:Math.min(list.length-1,Math.max(0,i+by))];if(n)pick(n.d.id);}
+$('changed').addEventListener('click',()=>show('changed'));$('all').addEventListener('click',()=>show('all'));
+$('q').addEventListener('input',()=>{if($('q').value.trim())view='all';draw();}); // Search finds unchanged decisions too.
+addEventListener('keydown',e=>{if(e.target===$('q'))return;const by={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(by){e.preventDefault();step(by);}if(e.key==='Escape')pick(null);});
+const linked=byId[location.hash.slice(1)];if(linked&&!linked.Replaces&&!linked.ReplacedBy)view='all';
+draw();if(linked)pick(linked.id);
 </script></body></html>

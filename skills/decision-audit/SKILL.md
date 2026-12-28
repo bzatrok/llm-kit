@@ -36,7 +36,7 @@ Add the entry at the end of the file.
 ```
 
 - **Number**: one more than the highest number in the file.
-- **Area**: the part of the product, one or two words. Reuse a name the file already has. It becomes a lane on the page.
+- **Area**: the part of the product, one or two words. Reuse a name the file already has. It sets the colour of the line on the page.
 - **When**: the date and time of the decision, from the `date` command or from the user.
 - **Source**: `decision page`, `chat` or `meeting`.
 - **Why**: the reason in the decider's words. If none was given, write `not given`. Never make one up.
@@ -54,7 +54,7 @@ Ask for a missing decider or date. Then, in a git repo, commit only this file: `
 python3 <this skill folder>/scripts/build.py DECISIONS.md
 ```
 
-It writes `DECISIONS.html` beside the record, made for a shared screen: a Gantt chart with a lane per area and a row per topic. A bar runs while a decision applies and turns grey when it is replaced. Click a bar for the reason; the arrow keys step through the decisions in date order. If it lists problems, correct the record and run it again. Give the user the file path. Do not commit the page.
+It writes `DECISIONS.html` beside the record, made for a shared screen. Each subject is one flat line from the old decision to the new one, with the reason at the right. The page opens on the changed decisions, or on all of them when none has changed. **Changed** and **All** switch between the two, and Search looks in all. Click a decision for the full entry. The arrow keys step through the decisions. If it lists problems, correct the record and run it again. Give the user the file path. Do not commit the page.
 
 ## Answer a question about the past
 
