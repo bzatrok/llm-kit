@@ -25,5 +25,8 @@
   {"ask": "What is the git command to see the files that changed since main?", "accept": ["none"]},
   {"ask": "Record this decision: we go with two pricing tiers, decided in today's meeting.", "accept": ["decision-audit"]},
   {"ask": "When did we decide on magic link login, and why?", "accept": ["decision-audit"]},
-  {"ask": "I have five open choices for the onboarding screens. Put them on a page where I can tap my picks.", "accept": ["decision-page"]}
+  {"ask": "I have five open choices for the onboarding screens. Put them on a page where I can tap my picks.", "accept": ["decision-page"]},
+  {"ask": "We rebuilt the settings screen. Show me before and after, with a mark at every place that is different.", "accept": ["visual-delta"]},
+  {"ask": "Visualize the delta between the old and the new floor plan.", "accept": ["visual-delta"]},
+  {"ask": "Show me on a picture of the engine room what you added, removed and moved today.", "accept": ["visual-delta"]}
 ]

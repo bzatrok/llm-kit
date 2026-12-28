@@ -12,7 +12,7 @@ Skills, mods and plugins for [Claude Code](https://claude.com/claude-code), one 
 
 ### Visualize
 
-Each skill makes one HTML page. If you do not know which skill to use, start with `explain`. The `visual-*` skills need the `explain` folder next to them.
+Each skill makes one HTML page. If you do not know which skill to use, start with `explain`. The `visual-*` skills in this table need the `explain` folder next to them.
 
 | Skill | What it does |
 |---|---|
@@ -33,6 +33,7 @@ Each skill makes one HTML page. If you do not know which skill to use, start wit
 | `decision-page` | Makes a page of open decisions. You tap your answers, then paste one line back into the chat. |
 | `decision-audit` | Records decisions in `DECISIONS.md` and shows them as a timeline: what was decided, when and why. |
 | `diff-review` | Makes a review page from a git diff, with explanations. You comment on lines, then paste one feedback text back into the chat. |
+| `visual-delta` | Shows what changed in something you can see: a picture with a pin at each new, gone or changed place, and a before/after switch. |
 
 ### Learn
 
