@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TITLE</title>
+<meta name="claude:search" content="DESCRIPTION: what changed, in which thing, and what the picture shows.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..112,400..800&display=swap">
+<style>
+/* --ground is the one colour to choose: the subject's own. Text on it is --on. */
+:root{--ground:#f6c51c;--on:#111;--add:#0b7a3e;--drop:#d5101f;--change:#1762c4;--same:#fff;
+color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#111,#f3f3f3);--dim:light-dark(#555,#b5b5b5);--line:light-dark(#111,#777)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:0 16px}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-stretch:112%;font-weight:800;margin:0 0 10px}
+h2{font-size:28px;line-height:1.1;font-weight:800;margin:44px 0 6px;border-top:5px solid var(--line);padding-top:14px}p{max-width:70ch;margin:8px 0}
+.top{background:var(--ground);color:var(--on);padding:28px 0 14px}.scroll{overflow-x:auto}#map{display:block;width:100%;min-width:1000px;height:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin:14px 0 6px}.seg{display:flex}
+.seg button{font:700 16px Archivo,Arial,sans-serif;min-height:46px;padding:0 18px;border:2.5px solid #111;background:#fff;color:#111;cursor:pointer;margin-left:-2.5px}
+.seg button[aria-pressed=true]{background:#111;color:#fff}button:focus-visible,g:focus-visible{outline:3px solid var(--change);outline-offset:2px}
+.key span{font-weight:600;margin-right:18px;white-space:nowrap}.key i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid #111;font:800 15px/1 Arial;margin-right:7px;color:#fff;vertical-align:middle}
+.row{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) minmax(0,1fr);gap:6px 28px;padding:16px 0;border-bottom:1px solid var(--line);scroll-margin:20px}
+.row b{font-size:18px;line-height:1.25}.row b i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:800 16px/1 Arial;color:#fff;margin-right:9px;vertical-align:1px}
+.row small{display:block;font-size:14px;color:var(--dim)}.row .was{color:var(--dim)}.row.hit{background:light-dark(#fff3bf,#3a3110)}
+.pair{margin:26px 0 34px}.pair h3{font-size:20px;margin:0 0 8px}.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+figure{margin:0}img{display:block;width:100%;max-height:min(66vh,620px);object-fit:contain;background:#0001}figcaption{font-size:15px;margin-top:6px}figcaption b{margin-right:6px}
+footer{color:var(--dim);font-size:14px;margin:36px 0 50px}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div class="top"><div class="w"><h1 id="t"></h1><p id="lead"></p>
+<div class="bar" id="bar"><div class="seg" role="group" aria-label="What the picture shows"><button data-v="delta">Changes</button><button data-v="was">Before</button><button data-v="now">After</button></div><div class="key" id="key"></div></div></div>
+<div class="scroll" id="wrap"><svg id="map" role="group"></svg></div></div>
+<div class="w"><h2 id="h"></h2><div id="rows"></div><div id="pairs"></div><footer id="foot"></footer></div>
+<script>{
+/* ---------------------------------------------------------------- fill in from here */
+const D={
+title:'What changed in THING',
+lead:'One or two sentences: what the picture is, from which side, and what this change is for.',
+// The picture. w and h are its real pixels. Leave the line out (null) when the change has no place in a picture.
+photo:{src:'thing.png',w:2400,h:720,alt:'What the picture shows'},
+heading:'Five changes',
+// kind: add, drop, change or same. x and y are the place in the picture, from 0 to 1. No x: it is only in the list.
+// was / now: one plain sentence each. note: what is not checked, a number, a source. "same" gives a dot for orientation.
+items:[
+{kind:'add',name:'New part',x:.5,y:.5,was:'',now:'What it does now.',note:''},
+],
+// Pictures of the same view, before and after. Leave out "was" for a new thing and "now" for one that is gone.
+pairs:[
+// {name:'The board',was:['before.jpg','What it was'],now:['after.jpg','What it is']},
+],
+foot:'What kind of picture it is, what was not checked, sources.'
+};
+/* ---------------------------------------------------------------- to here */
+const K={add:['New','+'],drop:['Gone','\u2212'],change:['Changed','~'],same:['As it was','']},$=i=>document.getElementById(i),N='http://www.w3.org/2000/svg';
+const col=k=>`var(--${k})`,el=(t,a={},s,to)=>{const o=document.createElement(t);Object.assign(o,a);if(s!=null)o.textContent=s;to?.append(o);return o};
+const sv=(t,a,to,s)=>{const o=document.createElementNS(N,t);for(const k in a)o.setAttribute(k,a[k]);if(s!=null)o.textContent=s;to.append(o);return o};
+$('t').textContent=D.title;$('lead').textContent=D.lead;$('h').textContent=D.heading;$('foot').textContent=D.foot||'';
+const seen={delta:()=>true,was:k=>k!=='add',now:k=>k!=='drop'};let view=seen[location.hash.slice(1)]?location.hash.slice(1):'delta';
+const pins=D.items.map((d,i)=>({...d,i})).filter(d=>d.x!=null);
+const mark=k=>{const i=el('i',{},K[k][1]);i.style.background=col(k);return i};
+for(const k of ['add','change','drop','same'])if(D.items.some(d=>d.kind===k)){const s=el('span',{},null,$('key'));s.append(mark(k),K[k][0])}
+
+/* Labels stand over and under the picture, in the order of their places, so that no lines cross. */
+const F=30,H=56,GAP=16,PAD=70;
+function place(list,W,meas){                       // gives each a row and an x; one row as long as they fit
+ list.sort((a,b)=>a.x-b.x);let sum=0;for(const p of list){p.lw=meas(p.name)+40;sum+=p.lw+GAP}
+ const n=Math.ceil(sum/(W-16));list.forEach((p,i)=>p.row=i%n);
+ for(let r=0;r<n;r++){const B=[];                  // labels that would overlap join a block, centred on their places
+  for(const p of list.filter(q=>q.row===r)){let b={l:[p],w:p.lw,s:p.x*W-p.lw/2,k:1};
+   const at=q=>Math.min(Math.max(q.s/q.k,8),W-8-q.w);b.at=at(b);
+   while(B.length&&B.at(-1).at+B.at(-1).w+GAP>b.at){const a=B.pop(),off=a.w+GAP;b={l:[...a.l,...b.l],w:off+b.w,s:a.s+b.s-off*b.k,k:a.k+b.k};b.at=at(b)}
+   B.push(b)}
+  for(const b of B){let x=b.at;for(const p of b.l){p.lx=x;x+=p.lw+GAP}}}
+ return n}
+function draw(){
+ const m=$('map');m.replaceChildren();if(!D.photo||!pins.length){$('wrap').hidden=true;$('bar').querySelector('.seg').hidden=true;return}
+ const W=2400,ph=W*D.photo.h/D.photo.w,shown=pins.filter(p=>seen[view](p.kind));
+ const probe=sv('text',{'font-size':F,'font-weight':700,'font-family':'Archivo,Arial,sans-serif'},m);
+ const meas=s=>{probe.textContent=s;return probe.getComputedTextLength()};
+ const up=shown.filter(p=>p.y<.5),down=shown.filter(p=>p.y>=.5);
+ const nu=place(up,W,meas),nd=place(down,W,meas);probe.remove();
+ const top=nu*(H+GAP)+(nu?PAD:16),all=top+ph+nd*(H+GAP)+(nd?PAD:16);
+ m.setAttribute('viewBox',`0 0 ${W} ${all}`);m.setAttribute('aria-label',D.photo.alt);
+ sv('image',{href:D.photo.src,x:0,y:top,width:W,height:ph},m);
+ for(const p of shown){p.px=p.x*W;p.py=top+p.y*ph;const u=p.y<.5;
+  p.ly=u?top-PAD-(p.row+1)*(H+GAP)+GAP:top+ph+PAD+p.row*(H+GAP);p.ey=u?p.ly+H:p.ly;p.ex=Math.min(Math.max(p.px,p.lx+22),p.lx+p.lw-22)}
+ for(const [c,w] of [['#fff',9],['#111',3.5]])for(const p of shown)sv('line',{x1:p.ex,y1:p.ey,x2:p.px,y2:p.py,stroke:c,'stroke-width':w,opacity:c==='#fff'?.75:1},m);
+ for(const p of shown){const k=view==='delta'||p.kind==='same'?p.kind:view==='was'&&p.kind==='drop'||view==='now'&&p.kind==='add'||p.kind==='change'?p.kind:'same',ink=k==='same'?'#111':'#fff';
+  const g=sv('g',{tabindex:0,role:'button',style:'cursor:pointer','aria-label':`${K[p.kind][0]}: ${p.name}`},m);
+  sv('circle',{cx:p.px,cy:p.py,r:20,fill:col(k),stroke:'#111','stroke-width':5},g);if(K[k][1])sv('text',{x:p.px,y:p.py+11,'text-anchor':'middle','font-size':32,'font-weight':800,fill:ink,'font-family':'Arial'},g,K[k][1]);
+  sv('rect',{x:p.lx,y:p.ly,width:p.lw,height:H,fill:col(k),stroke:'#111','stroke-width':3},g);
+  sv('text',{x:p.lx+p.lw/2,y:p.ly+38,'text-anchor':'middle','font-size':F,'font-weight':700,fill:ink,'font-family':'Archivo,Arial,sans-serif'},g,p.name);
+  g.onclick=()=>hit(p.i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit(p.i)}}}
+ for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.v===view)}
+function hit(i){for(const r of document.querySelectorAll('.row'))r.classList.toggle('hit',r.id==='i'+i);$('i'+i)?.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{view=b.dataset.v;draw()};
+D.items.forEach((d,i)=>{if(d.kind==='same')return;const r=el('div',{className:'row',id:'i'+i},null,$('rows')),b=el('b',{},null,r);b.append(mark(d.kind),d.name);
+ const was=el('div',{className:'was'},null,r),now=el('div',{},null,r);el('small',{},'Before',was);was.append(d.was||'It was not there.');el('small',{},'After',now);now.append(d.now||'It is gone.');if(d.note)el('small',{},d.note,now)});
+for(const p of D.pairs||[]){const s=el('section',{className:'pair'},null,$('pairs'));el('h3',{},p.name,s);const g=el('div',{className:'pics'},null,s);
+ for(const [k,w] of [['was','Before'],['now','After']])if(p[k]){const f=el('figure',{},null,g);el('img',{src:p[k][0],alt:p[k][1],loading:'lazy'},null,f);const c=el('figcaption',{},null,f);el('b',{},w,c);c.append(p[k][1])}}
+draw();document.fonts?.ready.then(draw);
+}</script></body></html>
