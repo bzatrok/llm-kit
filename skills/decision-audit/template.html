@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decisions</title>
+<style>
+:root{--ink:#1d2939;--dim:#55627a;--old:#9aa4b5;--oldline:#c4ccd9;--edge:#c5cede;--cols:minmax(0,3fr) minmax(0,5fr) minmax(0,5fr) minmax(0,5fr)}
+*,::before{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;padding:24px 32px 40px;background:#fff;color:var(--ink);font:20px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}
+body.open{padding-bottom:340px}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap}h1{margin:0 auto 0 0;font-size:38px}
+input,header button{font:inherit;min-height:46px;padding:8px 16px;border:1px solid var(--edge);border-radius:10px;background:#fff;color:inherit}
+input{width:260px;max-width:100%}header button{cursor:pointer}header button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sub{margin:6px 0 22px;color:var(--dim)}
+.heads,.row{display:grid;grid-template-columns:var(--cols)}
+.heads{color:var(--dim);font-weight:700}
+.row{align-items:center;padding:8px 0}
+.subject{padding-right:20px;font-size:24px;font-weight:700;overflow-wrap:anywhere}.subject small{display:block;font-size:17px;font-weight:600;color:var(--color)}
+.before{display:flex;min-width:0}
+.dec{flex:1;min-width:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.text{height:66px;display:flex;align-items:flex-end;margin:0 16px 0 38px;font-size:25px;font-weight:700}
+.text span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.bar{display:block;height:8px;margin:14px 0 10px;background:var(--color);border-radius:0 8px 8px 0;position:relative}
+.bar::before{content:"";position:absolute;left:0;top:-12px;width:32px;height:32px;border:7px solid var(--color);border-radius:50%;background:#fff}
+.date{display:block;margin-left:38px;font-size:17px;color:var(--dim)}
+.old .text{font-size:23px;font-weight:400;color:var(--dim);text-decoration:line-through}
+.old .bar{background:var(--oldline);border-radius:0}.old .bar::before{width:26px;height:26px;top:-9px;border-color:var(--old)}
+.dec:hover .text{text-decoration:underline}.dec.old:hover .text{text-decoration:line-through underline}
+.dec.sel .bar::before{box-shadow:0 0 0 4px var(--ink)}
+.why{padding-left:40px;font-size:21px}.why span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere}
+.why b{display:none;color:var(--dim)}
+#detail{position:fixed;left:32px;right:32px;bottom:20px;max-height:300px;overflow-y:auto;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:0 12px 40px #1d293933;padding:18px 24px;z-index:5}
+#detail h2{margin:0 0 4px;font-size:26px}#detail p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}#detail small{color:var(--dim);font-size:17px}
+#detail button{float:right;margin-left:8px;font:inherit;min-width:48px;min-height:44px;border:1px solid var(--edge);border-radius:10px;background:#fff;color:inherit;cursor:pointer}
+@media(max-width:900px){body{padding:16px 16px 40px}#detail{left:12px;right:12px;bottom:12px}h1{font-size:30px}.heads{display:none}
+.row{grid-template-columns:1fr;gap:10px;padding:18px 0;border-top:1px solid var(--oldline)}.before{flex-direction:column;gap:14px}.before:empty{display:none}
+.text{height:auto;font-size:22px}.old .text{font-size:20px}.why{padding-left:38px}.why b{display:block;font-size:17px}}
+</style></head><body>
+<header><h1>Decisions</h1><button type="button" id="changed">Changed</button><button type="button" id="all">All</button><input id="q" type="search" placeholder="Search" aria-label="Search"></header>
+<p class="sub" id="sub" aria-live="polite"></p>
+<div class="heads"><span>Subject</span><span>Before</span><span>Now</span><span style="padding-left:40px">Why</span></div>
+<main id="rows"></main>
+<aside id="detail" hidden aria-live="polite"></aside>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const all=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+const byId=Object.fromEntries(all.map(d=>[d.id,d])),thisYear=new Date().getFullYear();
+const date=s=>{const d=new Date(s.slice(0,10)+'T00:00');return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',...(d.getFullYear()===thisYear?{}:{year:'numeric'})});};
+const reason=d=>/^not given\.?$/i.test(d.Why)?'Not given':d.Why;
+const chain=d=>d.Replaces?[...chain(byId[d.Replaces]),d]:[d];
+const colors=['#2f6dac','#9c3f38','#3d7a2c','#6b4f96','#946200','#55627a'],areaOf=d=>d.Area||'General',areas=[...new Set(all.map(areaOf))];
+// One topic is one row: the decision that applies now, and the ones it replaced. The newest is at the top.
+const topics=all.filter(d=>!d.ReplacedBy).map(chain).reverse().map(list=>{
+const now=list[list.length-1],row=el('section','row'),subject=el('div','subject',now.title),before=el('div','before'),why=el('div','why');
+row.style.setProperty('--color',colors[areas.indexOf(areaOf(now))%colors.length]);subject.append(el('small','',areaOf(now)));
+const items=list.map(d=>{const b=el('button','dec'+(d===now?'':' old')),text=el('span','text');b.type='button';text.append(el('span','',d.Picked));
+b.append(text,el('span','bar'),el('span','date',date(d.When)));b.addEventListener('click',()=>pick(d.id));if(d!==now)before.append(b);return{d,b};});
+why.append(el('b','','Why'),el('span','',reason(now)));row.append(subject,before,items[items.length-1].b,why);$('rows').append(row);
+return{row,items,changed:list.length>1,text:list.map(d=>Object.values(d).join(' ')).join(' ').toLowerCase()};});
+const changes=topics.filter(t=>t.changed).length;
+let view=changes?'changed':'all',current=null;
+const visible=()=>topics.filter(t=>!t.row.hidden).flatMap(t=>t.items);
+function draw(){const q=$('q').value.trim().toLowerCase();let n=0;topics.forEach(t=>{const show=(view==='all'||t.changed)&&t.text.includes(q);t.row.hidden=!show;n+=show;});
+$('changed').setAttribute('aria-pressed',view==='changed');$('all').setAttribute('aria-pressed',view==='all');
+$('sub').textContent=q?n+' of '+topics.length+' subjects found.':!all.length?'No decisions.':view==='all'?topics.length+(topics.length===1?' subject':' subjects')+', '+changes+' changed.':
+changes?'Each line starts at the old decision and goes to the new one. '+changes+' of '+topics.length+' subjects changed.':'No decision has changed.';
+if(current&&!visible().some(i=>i.d===current))pick(null);}
+function show(v){view=v;$('q').value='';draw();}
+function pick(id){current=byId[id]||null;topics.forEach(t=>t.items.forEach(i=>i.b.classList.toggle('sel',i.d===current)));
+const box=$('detail'),d=current;box.hidden=!d;document.body.classList.toggle('open',!!d);box.textContent='';if(!d)return;
+const button=(label,name,act)=>{const b=el('button','',label);b.type='button';b.setAttribute('aria-label',name);b.addEventListener('click',act);box.append(b);};
+button('✕','Close',()=>pick(null));button('↓','Next decision',()=>step(1));button('↑','Previous decision',()=>step(-1));
+box.append(el('small','',[d.id,d.When,d['Decided by'],d.Source,d.Commit].filter(Boolean).join(' · ')),el('h2','',d.title),el('p','',d.Picked),el('p','','Why: '+reason(d)));
+if(d.Options)box.append(el('p','','Options: '+d.Options));
+if(d.Replaces)box.append(el('p','','Replaces '+d.Replaces+': '+byId[d.Replaces].Picked));if(d.ReplacedBy)box.append(el('p','','Replaced by '+d.ReplacedBy+': '+byId[d.ReplacedBy].Picked));
+const b=topics.flatMap(t=>t.items).find(i=>i.d===d).b,r=b.getBoundingClientRect(),top=box.getBoundingClientRect().top;
+if(r.bottom>top)scrollBy(0,r.bottom-top+20);else if(r.top<0)scrollBy(0,r.top-20);}
+function step(by){const list=visible(),i=list.findIndex(x=>x.d===current),n=list[i<0?0:Math.min(list.length-1,Math.max(0,i+by))];if(n)pick(n.d.id);}
+$('changed').addEventListener('click',()=>show('changed'));$('all').addEventListener('click',()=>show('all'));
+$('q').addEventListener('input',()=>{if($('q').value.trim())view='all';draw();}); // Search finds unchanged decisions too.
+addEventListener('keydown',e=>{if(e.target===$('q'))return;const by={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(by){e.preventDefault();step(by);}if(e.key==='Escape')pick(null);});
+const linked=byId[location.hash.slice(1)];if(linked&&!linked.Replaces&&!linked.ReplacedBy)view='all';
+draw();if(linked)pick(linked.id);
+</script></body></html>

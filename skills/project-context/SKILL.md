@@ -156,7 +156,8 @@ Run all five. Report once at the end.
    missing, add one line. A file nothing reads is worse than no file — it makes the user believe
    the thing is written down.
 3. **Footer pass.** The handover completion footer, run against this map:
-   - Append any decision the session settled — gist plus the rejected alternative, linked.
+   - Append any decision the session settled — gist plus the rejected alternative, linked. Cite
+     its `DECISIONS.md` number when it has one.
    - Move anything now sharp **out of** Not yet specified.
    - Move anything now ruled out **into** Out of scope.
 4. **Mechanical drift.** Check and fix directly, no confirmation:

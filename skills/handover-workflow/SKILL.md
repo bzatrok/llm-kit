@@ -191,7 +191,8 @@ After the user answers a round, write the answers to disk. Do this before you as
 round.
 
 1. A settled decision goes in the log under **Decisions so far**, with the alternative it
-   beat.
+   beat. If the project has a `DECISIONS.md`, add the entry there as the `decision-audit` skill
+   says, and cite its number in the log line.
 2. A question that is now sharp becomes a stub handover. Create
    `handover_{count}_{slug}.md` with the header, the Scope line, and the decisions you
    hold so far. Fill in the rest at step 6.
